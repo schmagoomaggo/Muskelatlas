@@ -106,6 +106,12 @@ body.nostage #stage{display:none}
 .vs b{font-size:15px;line-height:1.2;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}.vs i{font-size:13px;color:var(--mute);line-height:1.25}.vs small{font-size:12px;color:var(--mute)}
 .swap{width:100%;border:1.5px solid var(--anti);color:var(--anti);background:var(--bg);border-radius:12px;padding:10px 14px;font-weight:600;min-height:46px;cursor:pointer}
 .m.anti{fill:var(--anti)}.m.anti2{fill:var(--anti2)}
+.pin{stroke-width:1.6;vector-effect:non-scaling-stroke;pointer-events:none}
+.pin.o{fill:#fff;stroke:#111}.pin.a{fill:#111;stroke:#fff}
+.pin.on{stroke-width:2.6}
+.pinl{font:700 7px Inter,sans-serif;fill:var(--ink);stroke:var(--bg);stroke-width:2.2px;paint-order:stroke;pointer-events:none}
+.pt{display:block;width:100%;text-align:left;border:0;background:none;padding:0;cursor:pointer;color:inherit;font:inherit}
+.pt .see{display:block;color:var(--acc);font-weight:600;font-size:14px;margin-top:2px}
 .m.hlp{fill:var(--acc2)}.m.stb{fill:var(--stb)}
 .m.sel,.m.pri,.m.q{fill:var(--acc)}
 .m.ok{fill:var(--ok)}.m.bad{fill:var(--bad)}
@@ -126,9 +132,9 @@ input[type=search]{width:100%;font:inherit;font-size:16px;padding:11px 14px;bord
 .dots i.f{background:var(--ok)}
 .path{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;margin:18px 0}
 .path b,.kv b{display:block;font-size:13px;color:var(--mute);font-weight:600}
-.dot{width:14px;height:14px;border-radius:50%;border:3px solid var(--mus);margin-top:4px}
-.dot.end{background:var(--mus)}
-.bar{width:3px;background:var(--mus);margin:2px auto;min-height:18px;border-radius:2px}
+.dot{width:14px;height:14px;border-radius:50%;border:3px solid var(--ink);margin-top:4px}
+.dot.end{background:var(--ink)}
+.bar{width:3px;background:var(--ink);margin:2px auto;min-height:18px;border-radius:2px}
 .kv{margin:14px 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1.5px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:15px;text-align:left}
@@ -605,11 +611,102 @@ function drawFig(){
  b($('v-f'),'Vorne',n('f'+(st.deep?'d':'')));b($('v-b'),'Hinten',n('b'+(st.deep?'d':'')));
  b($('l-0'),'Oberfläche',n(st.side));b($('l-1'),'Tiefe',n(st.side+'d'));
  const cap=v==='atlas'&&BY[st.sel]&&!(WHERE[st.sel]||[]).includes(k)?BY[st.sel].s+' liegt in einer anderen Ansicht':'';
- $('cap').textContent=cap;
+ const pc=drawPins();
+ $('cap').textContent=pc||cap;
  const mo=$('more'),mt=v==='atlas'&&BY[st.sel]&&!query.trim()?BY[st.sel].s+' – Funktion & Infos ↓':v==='uebungen'?EBY[st.ex].n+' – Muskeln & Ausführung ↓':v==='bewegungen'?MV[st.mov][1]+' – Agonisten & Antagonisten ↓':'';mo.hidden=!mt;if(mt)mo.textContent=mt;
  applyVB();
 }
 
+/* Ursprung- und Ansatzpunkte auf der Figur: [x, y, Seite f/b] */
+const PTS={
+scm:[[[118,90,'f'],[111,91,'f']],[[106,56,'f']]],
+levsc:[[[111,63,'b']],[[104,96,'b']]],
+trap:[[[118,52,'b'],[120,82,'b'],[120,150,'b']],[[86,91,'b'],[73,92,'b'],[92,103,'b']]],
+rhomb:[[[120,92,'b'],[120,122,'b']],[[105,106,'b'],[103,134,'b']]],
+delt:[[[86,91,'f'],[73,92,'f'],[92,103,'b']],[[60,140,'f'],[60,140,'b']]],
+supra:[[[94,100,'b']],[[68,101,'b']]],
+infra:[[[94,117,'b']],[[67,108,'b']]],
+tminor:[[[84,124,'b']],[[67,114,'b']]],
+subsc:[[[90,118,'f']],[[74,106,'f']]],
+pect:[[[100,90,'f'],[118,118,'f'],[112,150,'f']],[[72,116,'f']]],
+pmin:[[[104,118,'f'],[104,134,'f']],[[82,100,'f']]],
+serr:[[[87,132,'f'],[88,158,'f']],[[105,118,'b']]],
+bic:[[[78,104,'f'],[82,100,'f']],[[60,206,'f']]],
+brach:[[[62,170,'f']],[[63,204,'f']]],
+tri:[[[80,118,'b'],[66,132,'b'],[63,165,'b']],[[62,197,'b']]],
+brrad:[[[52,180,'f']],[[40,266,'f']]],
+flex:[[[68,198,'f']],[[46,282,'f'],[40,290,'f']]],
+ext:[[[49,198,'b']],[[42,286,'b']]],
+lat:[[[120,160,'b'],[120,230,'b'],[92,248,'b']],[[74,118,'f']]],
+teres:[[[96,142,'b']],[[74,118,'f']]],
+rect:[[[108,150,'f'],[118,152,'f']],[[116,278,'f']]],
+obl:[[[88,160,'f'],[89,190,'f']],[[86,250,'f'],[108,270,'f'],[119,225,'f']]],
+oi:[[[87,250,'f'],[90,264,'f']],[[91,196,'f'],[119,210,'f']]],
+ta:[[[92,176,'f'],[87,248,'f']],[[119,215,'f']]],
+dia:[[[118,152,'f'],[92,170,'f'],[118,212,'b']],[[119,146,'f']]],
+erec:[[[118,266,'b'],[90,248,'b']],[[100,150,'b'],[106,56,'b']]],
+multi:[[[118,262,'b']],[[120,200,'b']]],
+ql:[[[94,250,'b']],[[100,202,'b'],[114,222,'b']]],
+gmax:[[[100,250,'b'],[118,268,'b'],[120,282,'b']],[[86,300,'b']]],
+gmed:[[[94,250,'b']],[[82,280,'b']]],
+gmin:[[[95,258,'b']],[[82,280,'f']]],
+tfl:[[[86,262,'f']],[[86,412,'f']]],
+ilio:[[[116,210,'f'],[94,248,'f']],[[102,300,'f']]],
+pirif:[[[116,272,'b']],[[84,280,'b']]],
+dext:[[[112,292,'b']],[[86,288,'b']]],
+add:[[[114,282,'f']],[[100,330,'b']]],
+sart:[[[86,262,'f']],[[104,420,'f']]],
+rfem:[[[92,270,'f']],[[98,418,'f']]],
+vlat:[[[82,284,'f']],[[98,418,'f']]],
+vmed:[[[102,330,'b']],[[98,418,'f']]],
+vint:[[[94,320,'f']],[[98,418,'f']]],
+bfem:[[[108,300,'b'],[94,340,'b']],[[84,414,'b']]],
+semi:[[[108,300,'b']],[[104,420,'f'],[106,410,'b']]],
+popl:[[[86,400,'b']],[[100,422,'b']]],
+tib:[[[92,430,'f']],[[100,500,'f']]],
+fib:[[[84,416,'f']],[[100,500,'f']]],
+gast:[[[86,400,'b'],[106,400,'b']],[[98,505,'b']]],
+sol:[[[86,420,'b'],[100,426,'b']],[[98,505,'b']]],
+tpost:[[[98,440,'b']],[[102,500,'f']]],
+splen:[[[120,90,'b']],[[106,56,'b']]],
+scal:[[[110,66,'f']],[[98,92,'f']]],
+lcolli:[[[119,92,'f']],[[119,62,'f']]],
+coraco:[[[82,100,'f']],[[70,145,'f']]],
+pront:[[[68,198,'f']],[[48,232,'f']]],
+supin:[[[50,198,'b']],[[52,212,'b']]],
+icost:[[[108,108,'f']],[[108,118,'f']]],
+levani:[[[114,280,'f']],[[120,284,'b']]],
+addm:[[[110,292,'b'],[108,300,'b']],[[100,330,'b'],[104,392,'b']]],
+grac:[[[112,288,'f']],[[104,420,'f']]],
+pectin:[[[110,276,'f']],[[102,300,'f']]],
+extdl:[[[86,420,'f']],[[94,510,'f']]],
+fhl:[[[88,455,'b']],[[102,510,'f']]]
+};
+let pin=null;
+function drawPins(){
+ const old=fig.querySelector('#mk');if(old)old.remove();
+ const P=PTS[st.sel];if(view()!=='atlas'||!pin||!P)return '';
+ const act=t=>pin==='both'||pin===t,items=[];
+ [['o',0],['a',1]].forEach(([t,i])=>P[i].forEach(([x,y,s])=>{if(s===st.side)items.push({t,x,y})}));
+ let h='';
+ items.forEach(it=>{[it.x,240-it.x].forEach(X=>{h+=`<circle cx="${X}" cy="${it.y}" r="${act(it.t)?4.4:3}" class="pin ${it.t}${act(it.t)?' on':''}"/>`})});
+ const done={};items.forEach(it=>{if(act(it.t)&&!done[it.t]){done[it.t]=1;const left=it.x>70;h+=`<text x="${left?it.x-7:it.x+7}" y="${it.y-6}" text-anchor="${left?'end':'start'}" class="pinl">${it.t==='o'?'Ursprung':'Ansatz'}</text>`}});
+ const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='mk';g.innerHTML=h;fig.appendChild(g);
+ const other=[...P[0],...P[1]].some(p=>p[2]!==st.side&&act(P[0].includes(p)?'o':'a'));
+ return '○ Ursprung   ● Ansatz'+(other?' · weitere Punkte '+(st.side==='f'?'hinten':'vorne'):'');
+}
+function showPin(t){
+ const P=PTS[st.sel];if(!P)return;pin=t;
+ const pts=t==='both'?[...P[0],...P[1]]:P[t==='o'?0:1];
+ st.side=pts[0][2];const W=WHERE[st.sel]||[];
+ st.deep=W.includes(st.side+'d')||!W.includes(st.side);
+ drawFig();
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const add=(a,b,c,d)=>{x0=Math.min(x0,a);y0=Math.min(y0,b);x1=Math.max(x1,c);y1=Math.max(y1,d)};
+ pts.filter(p=>p[2]===st.side).forEach(([x,y])=>add(x,y,x,y));
+ paths.filter(p=>p.dataset.m===st.sel&&!p.getAttribute('transform')).forEach(p=>{const b=p.getBBox();add(b.x,b.y,b.x+b.width,b.y+b.height)});
+ if(x0<1e9){x0=Math.min(x0,240-x1);x1=240-x0;const{w0,h0}=base();Z.z=Math.min(2.6,Math.max(1,Math.min(w0/((x1-x0)*1.2+36),h0/((y1-y0)*1.2+36))));Z.cx=120;Z.cy=(y0+y1)/2;applyVB()}
+ document.querySelector('main').scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
 /* ================= Atlas ================= */
 const joints=m=>[...new Set(m.fs.map(f=>JOINT[MV[f.k][0]]).filter(Boolean))];
 const antag=m=>{const r=[];m.fs.filter(f=>f.p&&OPP[f.k]).forEach(f=>{const xs=M.filter(x=>x.id!==m.id&&x.fs.some(g=>g.p&&g.k===OPP[f.k]));if(xs.length)r.push({k:f.k,xs})});return r};
@@ -621,8 +718,9 @@ function detail(){
  const exs=E.map(e=>({e,r:roleIn(e,m.id)})).filter(x=>x.r).sort((a,b)=>'ag sy sb'.indexOf(a.r)-'ag sy sb'.indexOf(b.r));
  const T=[['info','Überblick'],['dehn','Dehnen'],['train','Trainieren'],['prob','Probleme']];
  let body='';
- if(st.dt==='info')body=`<div class="path"><div><div class="dot"></div><div class="bar"></div></div><div><b>Ursprung</b>${esc(m.o)}</div>
- <div><div class="dot end"></div></div><div style="margin-top:6px"><b>Ansatz</b>${esc(m.a)}</div></div>
+ if(st.dt==='info')body=`<div class="path"><div><div class="dot"></div><div class="bar"></div></div><button class="pt" data-pin="o"><b>Ursprung</b>${esc(m.o)}<span class="see">Am Skelett zeigen ›</span></button>
+ <div><div class="dot end"></div></div><button class="pt" data-pin="a" style="margin-top:6px"><b>Ansatz</b>${esc(m.a)}<span class="see">Am Skelett zeigen ›</span></button></div>
+ <button class="link" data-pin="both" style="padding-top:0">Ursprung und Ansatz zusammen zeigen</button>
  <div class="kv"><b>Innervation</b>${esc(m.i)}</div>
  <h3>Funktion</h3>
  <div class="chips">${m.fs.map(f=>`<button class="chip${f.p?' p':''}" data-mov="${f.k}">${esc(lab(f.k))}</button>`).join('')}</div>
@@ -887,6 +985,7 @@ function render(){
  document.body.classList.toggle('v-atlas',v==='atlas');
  document.body.classList.toggle('scrolly',['atlas','uebungen','bewegungen'].includes(v));
  if(v!==lastV){
+  pin=null;
   if(v==='atlas'&&WHERE[st.sel]&&!WHERE[st.sel].includes(setKey()))goSet(bestSet([st.sel]));
   if(v==='uebungen'){const ids=EBY[st.ex].ag;goSet(bestSet(ids));zoomLater=ids}
   if(v==='bewegungen'){const ids=M.filter(m=>m.fs.some(f=>f.k===st.mov)).map(m=>m.id);goSet(bestSet(ids));zoomLater=ids}
@@ -905,7 +1004,7 @@ const scrollTopPanel=()=>{const p=$('p-'+view());if(p)p.scrollTop=0;document.que
 const pickMuscle=(id,zoom)=>{
  const v=view();
  if(v==='quiz'){const c=cur();if(c&&c.find&&!c.done)answerFind(id);return}
- st.sel=id;save();
+ st.sel=id;pin=null;save();
  const k=setKey();if(!(WHERE[id]||[]).includes(k)&&WHERE[id])goSet(bestSet([id]));
  if(v!=='atlas'){location.hash='atlas';}else render();
  scrollTopPanel();
@@ -945,7 +1044,8 @@ document.addEventListener('click',e=>{
  else if(b.dataset.mov){st.mov=b.dataset.mov;save();lastV='';if(view()!=='bewegungen')location.hash='bewegungen';else render();scrollTopPanel()}
  else if(b.dataset.qt){st.qt=b.dataset.qt;save();if(Q&&Q.kind==='cards')startQ('cards');else quiz()}
  else if(b.dataset.opt!==undefined)pickOpt(+b.dataset.opt);
- else if(b.dataset.dt){st.dt=b.dataset.dt;save();detail()}
+ else if(b.dataset.pin){showPin(b.dataset.pin)}
+ else if(b.dataset.dt){pin=null;st.dt=b.dataset.dt;save();detail();drawFig()}
  else if(b.dataset.qa){const a=b.dataset.qa;
   if(a==='rnd')startQ('rnd');else if(a==='cards')startQ('cards');else if(a.startsWith('set:'))startQ('set',a.slice(4));
   else if(a==='check')checkMulti();else if(a==='next')nextQ();
