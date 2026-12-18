@@ -85,11 +85,11 @@ body.nostage #stage{display:none}
 .go.alt{background:var(--soft);color:var(--ink)}
 #more{display:none}
 @media(max-width:899px){
- body.v-atlas main{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
- body.v-atlas #stage{height:60vh;height:60dvh;min-height:240px}
- body.v-atlas .panel{overflow:visible}
- body.v-atlas #more:not([hidden]){display:block;position:absolute;left:12px;bottom:10px;z-index:3;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:600;font-size:15px;padding:10px 14px;min-height:44px;max-width:calc(100% - 80px);box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer}
- body.v-atlas #cap:not(:empty)+#more{display:none}
+ body.scrolly main{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+ body.scrolly #stage{height:60vh;height:60dvh;min-height:240px}
+ body.scrolly .panel{overflow:visible}
+ body.scrolly #more:not([hidden]){display:block;position:absolute;left:12px;bottom:10px;z-index:3;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:600;font-size:15px;padding:10px 14px;min-height:44px;max-width:calc(100% - 80px);box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer}
+ body.scrolly #cap:not(:empty)+#more{display:none}
 }
 .ln{fill:none;stroke:var(--sil);stroke-width:1.1;pointer-events:none}
 .m{fill:var(--mus);stroke:var(--sil);stroke-width:.6;cursor:pointer;transition:fill .15s}
@@ -595,7 +595,7 @@ function drawFig(){
  b($('l-0'),'Oberfläche',n(st.side));b($('l-1'),'Tiefe',n(st.side+'d'));
  const cap=v==='atlas'&&BY[st.sel]&&!(WHERE[st.sel]||[]).includes(k)?BY[st.sel].s+' liegt in einer anderen Ansicht':'';
  $('cap').textContent=cap;
- const mo=$('more');mo.hidden=!(v==='atlas'&&BY[st.sel]&&!query.trim());if(!mo.hidden)mo.textContent=BY[st.sel].s+' – Funktion & Infos ↓';
+ const mo=$('more'),mt=v==='atlas'&&BY[st.sel]&&!query.trim()?BY[st.sel].s+' – Funktion & Infos ↓':v==='uebungen'?EBY[st.ex].n+' – Muskeln & Ausführung ↓':v==='bewegungen'?MV[st.mov][1]+' – Muskeln ↓':'';mo.hidden=!mt;if(mt)mo.textContent=mt;
  applyVB();
 }
 
@@ -858,6 +858,7 @@ function render(){
  const qc=v==='quiz'?cur():null;
  document.body.classList.toggle('nostage',v==='wissen'||(v==='quiz'&&!(qc&&(qc.hl||qc.find))));
  document.body.classList.toggle('v-atlas',v==='atlas');
+ document.body.classList.toggle('scrolly',['atlas','uebungen','bewegungen'].includes(v));
  if(v!==lastV){
   if(v==='atlas'&&WHERE[st.sel]&&!WHERE[st.sel].includes(setKey()))goSet(bestSet([st.sel]));
   if(v==='uebungen'){const ids=EBY[st.ex].ag;goSet(bestSet(ids));zoomLater=ids}

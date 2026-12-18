@@ -1,5 +1,5 @@
 /* Muskelatlas – Offline-Speicher. Bei jeder neuen Version VERSION erhöhen. */
-const VERSION = 'muskelatlas-v1';
+const VERSION = 'muskelatlas-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
