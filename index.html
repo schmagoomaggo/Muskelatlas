@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Muskelatlas">
+<meta name="theme-color" content="#7a1b18">
+<title>Muskelatlas</title>
+<meta name="claude:search" content="Muskelatlas-App für Fitnesstrainer und Sportler: Muskeln auf einer zoombaren Körperfigur mit Skelett in tiefer Schicht antippen, lateinischer Name mit deutscher Übersetzung, Ursprung, Ansatz, Funktion, Dehnung, Training und typische Beschwerden. Themen-Quiz etwa zu Quadrizeps, Rotatorenmanschette oder Hamstrings, Zufallsquiz und Lernkarten mit Lernstand, dazu Übungsbibliothek und Biomechanik. Ähnlich einer Anatomie-Lernkarten-App.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#131011);--ink:light-dark(#1b1717,#f2ecea);--mute:light-dark(#6d6461,#a99e9a);
+--soft:light-dark(#f7f2ee,#1c1718);--line:light-dark(#e6ddd7,#352c2b);
+--band:light-dark(#7a1b18,#3d0f0e);--sil:light-dark(#efe3d6,#2b2322);--bone:light-dark(#fbf6ef,#3a302e);
+--mus:light-dark(#c8463c,#b4453c);--mush:light-dark(#e2584c,#d65a4f);--musd:light-dark(#ead0ca,#46302d);
+--acc:light-dark(#1a56ff,#6b93ff);--acc2:light-dark(#9fb8ff,#33539f);--stb:light-dark(#e3a400,#d9a520);
+--ok:light-dark(#18864b,#3fbf77);--bad:light-dark(#c4161c,#ff6b6b);--warm:light-dark(#7a1b18,#ff9d93)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{height:100%;-webkit-text-size-adjust:100%}
+body{margin:0;height:100%;height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden;
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);grid-template-areas:"h" "m" "n"}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{grid-area:h;background:var(--band);color:#fff;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
+header h1{font-size:20px}
+header p{display:none;margin:2px 0 0;font-size:14px;opacity:.8}
+header{padding-bottom:8px}
+#tabs{grid-area:n;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding:4px max(4px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))}
+#tabs a{display:grid;justify-items:center;gap:2px;padding:6px 2px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:600;min-height:50px;border-radius:10px}
+#tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#tabs a[aria-current=page]{color:var(--band)}
+:root[data-theme=dark] #tabs a[aria-current=page]{color:#ff9d93}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #tabs a[aria-current=page]{color:#ff9d93}}
+main{grid-area:m;display:grid;grid-template-rows:minmax(200px,46%) minmax(0,1fr);min-height:0}
+body.nostage main{grid-template-rows:minmax(0,1fr)}
+body.nostage #stage{display:none}
+#stage{background:var(--soft);min-height:0;overflow:hidden;border-bottom:1px solid var(--line);display:grid;grid-template-rows:auto minmax(0,1fr)}
+#figw{position:relative;min-height:0}
+#fig{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;user-select:none;-webkit-user-select:none}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;padding:8px 8px 0}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:2px}
+.seg button{border:0;background:none;padding:6px 9px;border-radius:8px;font-size:13px;font-weight:600;min-height:36px;cursor:pointer;color:var(--mute);display:flex;gap:5px;align-items:center}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.seg em{font-style:normal;font-size:12px;background:var(--acc);color:#fff;border-radius:99px;padding:0 6px;line-height:18px}
+.zoom{position:absolute;right:8px;bottom:8px;display:grid;gap:6px;z-index:2}
+.zoom button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:22px;font-weight:600;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.zoom button.txt{font-size:12px}
+#cap{position:absolute;left:12px;bottom:10px;z-index:2;font-size:14px;font-weight:600;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;max-width:calc(100% - 80px);pointer-events:none}
+#cap:empty{display:none}
+.sil{fill:var(--sil)}
+.bone,.bn{fill:var(--bone);stroke:var(--line);stroke-width:.6;pointer-events:none}
+.rib{fill:none;stroke:var(--bone);stroke-width:3;stroke-linecap:round;pointer-events:none}
+.sub{font-size:19px;font-weight:600;margin:6px 0 2px}
+.dtabs{display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin:18px 0 4px;overflow-x:auto;scrollbar-width:none}
+.dtabs button{flex:1 0 auto;border:0;background:none;border-radius:9px;padding:9px 12px;font-size:15px;font-weight:600;color:var(--mute);min-height:42px;cursor:pointer}
+.dtabs button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.warn{font-size:14px;color:var(--mute);margin-top:12px}
+.hero{display:grid;gap:4px;width:100%;text-align:left;background:var(--band);color:#fff;border:0;border-radius:16px;padding:18px 20px;margin:18px 0 4px;cursor:pointer;min-height:60px}
+.hero b{font:700 22px/1.1 "Inter Tight",sans-serif}.hero span{opacity:.85;font-size:15px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tile{display:grid;gap:2px;align-content:start;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 14px;cursor:pointer;min-height:96px}
+.tile b{font:700 17px/1.15 "Inter Tight",sans-serif;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}.tile span{font-size:14px;color:var(--mute);line-height:1.3}.tile small{font-size:13px;color:var(--ok);font-weight:600;margin-top:4px}
+@media(hover:hover){.tile:hover{border-color:var(--acc)}}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.qhead .link{padding:6px 0}
+.prog{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 0}
+.prog i{display:block;height:100%;background:var(--band)}
+.opts button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--bg))}
+.opts button small{color:var(--ok);font-weight:600}
+.box{display:inline-grid;place-items:center;width:22px;height:22px;border:2px solid var(--line);border-radius:6px;margin-right:10px;vertical-align:-5px;font-size:14px;font-weight:700}
+.opts button.on .box,.opts button.ok .box{border-color:currentColor}
+.result{display:grid;gap:4px;margin:12px 0}
+.result b{font:700 clamp(48px,14vw,72px)/1 "Inter Tight",sans-serif}
+.go.alt{background:var(--soft);color:var(--ink)}
+#more{display:none}
+@media(max-width:899px){
+ body.v-atlas main{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+ body.v-atlas #stage{height:60vh;height:60dvh;min-height:240px}
+ body.v-atlas .panel{overflow:visible}
+ body.v-atlas #more:not([hidden]){display:block;position:absolute;left:12px;bottom:10px;z-index:3;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:600;font-size:15px;padding:10px 14px;min-height:44px;max-width:calc(100% - 80px);box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer}
+ body.v-atlas #cap:not(:empty)+#more{display:none}
+}
+.ln{fill:none;stroke:var(--sil);stroke-width:1.1;pointer-events:none}
+.m{fill:var(--mus);stroke:var(--sil);stroke-width:.6;cursor:pointer;transition:fill .15s}
+@media(hover:hover){.m:hover{fill:var(--mush)}}
+.dim .m{fill:var(--musd)}
+.m.hlp{fill:var(--acc2)}.m.stb{fill:var(--stb)}
+.m.sel,.m.pri,.m.q{fill:var(--acc)}
+.m.ok{fill:var(--ok)}.m.bad{fill:var(--bad)}
+.m:focus-visible{outline:none;stroke:var(--acc);stroke-width:2}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:8px;font-size:14px;line-height:1.3;z-index:5;display:none;max-width:240px}
+#tip i{opacity:.75}
+.panel{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px max(16px,env(safe-area-inset-right)) 32px max(16px,env(safe-area-inset-left));overscroll-behavior:contain}
+.panel[hidden]{display:none}
+.wrap{max-width:720px;margin:0 auto}
+input[type=search]{width:100%;font:inherit;font-size:16px;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:46px}
+.card h2{font-size:clamp(28px,7vw,40px);margin-top:16px}
+.lat{font-style:italic;color:var(--mute);margin:6px 0 8px;font-size:17px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--soft);border:1px solid var(--line)}
+.tag.w{background:var(--band);border-color:var(--band);color:#fff}
+.dots{display:inline-flex;gap:3px;margin-left:4px;vertical-align:middle}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.f{background:var(--ok)}
+.path{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;margin:18px 0}
+.path b,.kv b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.dot{width:14px;height:14px;border-radius:50%;border:3px solid var(--mus);margin-top:4px}
+.dot.end{background:var(--mus)}
+.bar{width:3px;background:var(--mus);margin:2px auto;min-height:18px;border-radius:2px}
+.kv{margin:14px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:15px;text-align:left}
+@media(hover:hover){.chip:hover{border-color:var(--acc)}}
+.chip.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.hscroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.hscroll .chip{flex:none}
+.note{background:var(--soft);border-radius:12px;padding:14px 16px;margin-top:12px;font-size:15px}
+.note b{color:var(--warm)}
+h3{font-size:18px;margin:26px 0 10px}
+.muted{color:var(--mute);font-size:15px}
+.res{display:grid;gap:6px;margin:10px 0}
+.res button{display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;border:0;border-left:5px solid var(--acc);background:var(--soft);padding:9px 14px;border-radius:0 10px 10px 0;cursor:pointer;min-height:44px;width:100%}
+.res button.h{border-left-color:var(--acc2)}
+.res button.s{border-left-color:var(--stb)}
+.res button.n{border-left-color:var(--line)}
+.res i{color:var(--mute);font-size:14px}
+.res small{color:var(--mute);font-size:13px;flex:none}
+ul.cl{margin:6px 0;padding-left:20px}
+ul.cl li{margin:4px 0}
+.big{font-size:clamp(26px,7vw,36px);margin-top:4px}
+.score{display:flex;gap:24px;align-items:baseline;margin:16px 0 4px}
+.score div b{font:700 clamp(30px,8vw,42px)/1 "Inter Tight",sans-serif;display:block}
+.score div span{font-size:13px;color:var(--mute)}
+.qtext{font-size:19px;font-weight:500;margin:18px 0 14px;line-height:1.4}
+.opts{display:grid;gap:8px}
+.opts button{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 16px;text-align:left;min-height:50px;cursor:pointer;font-size:16px}
+.opts button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg));font-weight:600}
+.opts button.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.opts button:disabled{cursor:default;color:var(--ink)}
+.fb{margin:14px 0;font-weight:500;min-height:1.5em}
+.fb.ok b{color:var(--ok)}.fb.bad b{color:var(--bad)}
+.go{background:var(--band);color:#fff;border:0;border-radius:12px;padding:12px 22px;font-weight:600;min-height:50px;cursor:pointer;width:100%}
+.go:disabled{opacity:.35;cursor:default}
+.lv{display:grid;gap:8px;margin:12px 0}
+.lv div{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px}
+.lv span.t{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.lv span.t i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.lv b{text-align:right;font-weight:600}
+.link{border:0;background:none;color:var(--acc);padding:8px 0;cursor:pointer;font-weight:600;min-height:44px}
+details.k{border-top:1px solid var(--line);padding:4px 0}
+details.k:last-of-type{border-bottom:1px solid var(--line)}
+details.k summary{cursor:pointer;list-style:none;padding:12px 0;display:grid;gap:2px}
+details.k summary::-webkit-details-marker{display:none}
+details.k summary b{font:700 19px/1.2 "Inter Tight",sans-serif}
+details.k summary span{color:var(--mute);font-size:15px}
+details.k summary::after{content:"Mehr anzeigen";color:var(--acc);font-size:14px;font-weight:600}
+details.k[open] summary::after{content:"Weniger"}
+details.k .body{padding:0 0 16px}
+details.k p{margin:8px 0}
+.rows{display:grid;gap:8px;margin:10px 0}
+.rows>div{background:var(--soft);border-radius:12px;padding:12px 14px;border-left:5px solid var(--mus)}
+.rows>div:nth-child(2){border-left-color:var(--acc)}
+.rows>div:nth-child(3){border-left-color:var(--stb)}
+.rows>div:nth-child(4){border-left-color:var(--ok)}
+.rows b{display:block}
+.mini{font-size:14px;color:var(--mute)}
+@media(min-width:900px){
+ body{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"h n" "m m"}
+ header{padding:14px 24px}
+ header h1{font-size:30px}
+ header p{display:block}
+ #tabs{background:var(--band);border:0;display:flex;gap:2px;padding:10px 20px;align-items:center}
+ #tabs a{color:rgba(255,255,255,.8);grid-auto-flow:column;gap:8px;align-items:center;font-size:15px;padding:8px 14px;min-height:44px}
+ #tabs svg{width:20px;height:20px}
+ #tabs a[aria-current=page],:root[data-theme=dark] #tabs a[aria-current=page]{background:#fff;color:var(--band)}
+ main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ body.nostage main{grid-template-columns:minmax(0,1fr)}
+ #stage{border-bottom:0;border-right:1px solid var(--line)}
+ .panel{padding:24px 32px 40px}
+}
+@media(min-width:900px) and (prefers-color-scheme:dark){:root:not([data-theme=light]) #tabs a[aria-current=page]{background:#fff;color:var(--band)}}
+@media(prefers-reduced-motion:reduce){.m{transition:none}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Muskelatlas</h1>
+ <p>Anatomie, Bewegung und Training</p>
+</header>
+<nav id="tabs" aria-label="Bereiche">
+ <a href="#atlas" id="t-atlas"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2.2"/><path d="M6 9h12M12 9v6M12 15l-3 6M12 15l3 6M8 9l-1.5 5M16 9l1.5 5"/></svg>Atlas</a>
+ <a href="#quiz" id="t-quiz"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>Quiz</a>
+ <a href="#uebungen" id="t-uebungen"><svg viewBox="0 0 24 24"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg>Übungen</a>
+ <a href="#bewegungen" id="t-bewegungen"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/></svg>Bewegung</a>
+ <a href="#wissen" id="t-wissen"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/></svg>Wissen</a>
+</nav>
+<main>
+ <div id="stage">
+  <div class="ctl">
+   <div class="seg"><button id="v-f">Vorne</button><button id="v-b">Hinten</button></div>
+   <div class="seg"><button id="l-0">Oberfläche</button><button id="l-1">Tiefe</button></div>
+  </div>
+  <div id="figw">
+  <svg id="fig" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Körperfigur"></svg>
+  <div id="cap"></div><button id="more" hidden></button>
+  <div class="zoom"><button id="z-in" aria-label="Vergrößern">+</button><button id="z-out" aria-label="Verkleinern">−</button><button id="z-0" class="txt" aria-label="Ganzer Körper">Ganz</button></div>
+  </div>
+ </div>
+
+ <section class="panel" id="p-atlas"><div class="wrap">
+  <input type="search" id="q" placeholder="Suchen: Supraspinatus, Gesäß, Knie, Schmerz …" autocomplete="off" aria-label="Muskel suchen">
+  <div id="detail"></div>
+  <div id="listwrap"><h3>Alle Muskeln</h3><div id="list"></div></div>
+ </div></section>
+
+ <section class="panel" id="p-uebungen" hidden><div class="wrap">
+  <div id="exd"></div>
+  <h3>Alle Übungen</h3>
+  <div id="exl"></div>
+ </div></section>
+
+ <section class="panel" id="p-bewegungen" hidden><div class="wrap">
+  <h2 class="big" id="mv-title"></h2>
+  <p class="muted" id="mv-sub" style="margin:6px 0"></p>
+  <div class="res" id="mv-res"></div>
+  <div id="mv-more"></div>
+  <div id="mv-groups"></div>
+ </div></section>
+
+ <section class="panel" id="p-wissen" hidden><div class="wrap">
+  <h2 class="big">Biomechanik für die Trainingspraxis</h2>
+  <p class="muted">Die Grundlagen, mit denen du Übungen auswählst, erklärst und korrigierst.</p>
+  <div id="wis"></div>
+ </div></section>
+
+ <section class="panel" id="p-quiz" hidden><div class="wrap" id="qz"></div></section>
+</main>
+<div id="tip"></div>
+
+<script>
+{
+/* ================= Bewegungen ================= */
+const MV={
+'hws-flex':['Kopf & HWS','Beugung (Kinn zur Brust)'],'hws-ext':['Kopf & HWS','Streckung (Reklination)'],'hws-rot':['Kopf & HWS','Drehung'],'hws-lat':['Kopf & HWS','Seitneigung'],
+'sc-elev':['Schulterblatt','Elevation (Heben)'],'sc-depr':['Schulterblatt','Depression (Senken)'],'sc-retr':['Schulterblatt','Retraktion (zur Wirbelsäule)'],'sc-prot':['Schulterblatt','Protraktion (nach vorn)'],'sc-lat':['Schulterblatt','Aufwärtsrotation (Arm über 90°)'],'sc-med':['Schulterblatt','Abwärtsrotation'],
+'sh-flex':['Schulter','Anteversion (Flexion)'],'sh-ext':['Schulter','Retroversion (Extension)'],'sh-abd':['Schulter','Abduktion (Seitheben)'],'sh-add':['Schulter','Adduktion'],'sh-ir':['Schulter','Innenrotation'],'sh-ar':['Schulter','Außenrotation'],
+'el-flex':['Ellenbogen & Unterarm','Ellenbogenbeugung'],'el-ext':['Ellenbogen & Unterarm','Ellenbogenstreckung'],'ua-sup':['Ellenbogen & Unterarm','Supination'],'ua-pro':['Ellenbogen & Unterarm','Pronation'],
+'hd-flex':['Hand & Finger','Palmarflexion'],'hd-ext':['Hand & Finger','Dorsalextension'],'fi-flex':['Hand & Finger','Fingerbeugung (Griff)'],'fi-ext':['Hand & Finger','Fingerstreckung'],
+'ru-flex':['Rumpf & Atmung','Rumpfbeugung'],'ru-ext':['Rumpf & Atmung','Rumpfstreckung'],'ru-rot':['Rumpf & Atmung','Rumpfdrehung'],'ru-lat':['Rumpf & Atmung','Seitneigung'],'ru-stab':['Rumpf & Atmung','Rumpfstabilisation (Bauchpresse)'],'atem':['Rumpf & Atmung','Atmung (Atemhilfsmuskulatur)'],
+'hu-flex':['Hüfte','Flexion (Beugung)'],'hu-ext':['Hüfte','Extension (Streckung)'],'hu-abd':['Hüfte','Abduktion'],'hu-add':['Hüfte','Adduktion'],'hu-ar':['Hüfte','Außenrotation'],'hu-ir':['Hüfte','Innenrotation'],
+'kn-flex':['Knie','Beugung'],'kn-ext':['Knie','Streckung'],'kn-ir':['Knie','Innenrotation (gebeugt)'],'kn-ar':['Knie','Außenrotation (gebeugt)'],
+'fu-dex':['Sprunggelenk & Fuß','Dorsalextension (Fußheben)'],'fu-pfl':['Sprunggelenk & Fuß','Plantarflexion (Zehenstand)'],'fu-sup':['Sprunggelenk & Fuß','Supination (Inversion)'],'fu-pro':['Sprunggelenk & Fuß','Pronation (Eversion)']
+};
+const OPP={};[['hws-flex','hws-ext'],['sc-elev','sc-depr'],['sc-retr','sc-prot'],['sc-lat','sc-med'],['sh-flex','sh-ext'],['sh-abd','sh-add'],['sh-ir','sh-ar'],['el-flex','el-ext'],['ua-sup','ua-pro'],['hd-flex','hd-ext'],['fi-flex','fi-ext'],['ru-flex','ru-ext'],['hu-flex','hu-ext'],['hu-abd','hu-add'],['hu-ar','hu-ir'],['kn-flex','kn-ext'],['kn-ir','kn-ar'],['fu-dex','fu-pfl'],['fu-sup','fu-pro']].forEach(([a,b])=>{OPP[a]=b;OPP[b]=a});
+const JOINT={'Schulter':'Schulter','Ellenbogen & Unterarm':'Ellenbogen','Hand & Finger':'Handgelenk','Hüfte':'Hüfte','Knie':'Knie','Sprunggelenk & Fuß':'Sprunggelenk'};
+const lab=k=>MV[k][0]+' · '+MV[k][1];
+
+/* ================= Muskeln ================= */
+/* n Name, l Latein, r Region, o Ursprung, a Ansatz, i Innervation, f Funktionen (* = Haupt), k Merke, d Dehnung, c Trainer-Tipp */
+const M=[
+{id:'scm',n:'Kopfwender',l:'M. sternocleidomastoideus',r:'Hals & Nacken',o:'Caput sternale: Manubrium sterni; Caput claviculare: mediales Drittel der Clavicula',a:'Processus mastoideus, Linea nuchalis superior',i:'N. accessorius (XI) und Plexus cervicalis (C1–C2)',f:'*hws-rot *hws-lat hws-flex atem',k:'Einseitig: neigt den Kopf zur gleichen Seite und dreht das Gesicht zur Gegenseite. Verkürzung → Schiefhals (Torticollis).',d:'Kopf zur Gegenseite neigen, Gesicht zur gedehnten Seite drehen und leicht nach oben schauen; Schulter tief halten.',c:'Bei Crunches mit Händen am Hinterkopf übernimmt er gern. Cue: Kinn leicht zur Brust („Doppelkinn“) und Blick fixieren.'},
+{id:'levsc',n:'Schulterblattheber',l:'M. levator scapulae',r:'Hals & Nacken',o:'Querfortsätze (Tubercula posteriora) C1–C4',a:'Angulus superior scapulae',i:'N. dorsalis scapulae (C4–C5), Plexus cervicalis (C3–C4)',f:'*sc-elev *sc-med hws-lat hws-rot',k:'Hebt das Schulterblatt und dreht es abwärts. Häufig verspannt bei langer Schreibtischarbeit.',d:'Kopf zur Gegenseite neigen und die Nase Richtung gegenüberliegende Achsel drehen; gedehnte Schulter aktiv nach unten ziehen.',c:'Bei Überkopfbewegungen soll das Schulterblatt aufwärts rotieren (Trapezius, Serratus) – Schultern nicht zum Ohr ziehen.'},
+{id:'trap',n:'Kapuzenmuskel',l:'M. trapezius',r:'Schulter',o:'Pars descendens: Os occipitale (Linea nuchalis sup.), Lig. nuchae; Pars transversa: Dornfortsätze C7–Th3; Pars ascendens: Dornfortsätze Th4–Th12',a:'Laterales Drittel der Clavicula, Acromion, Spina scapulae',i:'N. accessorius (XI), Plexus cervicalis (C2–C4)',f:'*sc-elev *sc-retr *sc-depr *sc-lat hws-ext hws-lat hws-rot',k:'Drei Teile, drei Richtungen: oben heben, Mitte zurückziehen, unten senken. Oberer und unterer Teil drehen das Schulterblatt gemeinsam für das Armheben über 90°.',d:'Oberer Teil: Kopf zur Gegenseite neigen, leicht nach vorn beugen und die Schulter aktiv senken.',c:'Viele trainieren nur den oberen Anteil (Shrugs). Mittlere und untere Fasern mit Face Pulls, Y-Raises und Rudern stärken – wichtig für gesunde Überkopfbewegungen.'},
+{id:'rhomb',n:'Rautenmuskeln',l:'Mm. rhomboidei major et minor',r:'Schulter',o:'Dornfortsätze C6–C7 (minor) und Th1–Th4 (major)',a:'Margo medialis scapulae',i:'N. dorsalis scapulae (C4–C5)',f:'*sc-retr *sc-med sc-elev',k:'Liegen unter dem Trapezius und ziehen das Schulterblatt zur Wirbelsäule und leicht nach oben.',d:'Arme vor dem Körper verschränken, oberen Rücken rund machen und die Schulterblätter auseinanderziehen.',c:'Beim Rudern Schulterblätter zusammenführen, ohne die Schultern hochzuziehen.'},
+{id:'delt',n:'Deltamuskel',l:'M. deltoideus',r:'Schulter',o:'Pars clavicularis: laterales Drittel der Clavicula; Pars acromialis: Acromion; Pars spinalis: Spina scapulae',a:'Tuberositas deltoidea humeri',i:'N. axillaris (C5–C6)',f:'*sh-abd sh-flex sh-ext sh-ir sh-ar',k:'Mittlerer Teil = Hauptabduktor. Vorderer Teil beugt und rotiert innen, hinterer Teil streckt und rotiert außen.',d:'Vorderer Teil: Hände hinter dem Rücken fassen und Arme nach hinten-oben führen. Hinterer Teil: Arm waagerecht vor der Brust zur Gegenseite ziehen.',c:'Vorderer Teil wird beim Drücken viel mittrainiert. Seitheben und Reverse Flys für den mittleren und hinteren Teil ergänzen.'},
+{id:'supra',n:'Obergrätenmuskel',l:'M. supraspinatus',r:'Schulter',o:'Fossa supraspinata scapulae',a:'Tuberculum majus humeri (obere Facette)',i:'N. suprascapularis (C4–C6)',f:'*sh-abd sh-ar',k:'Rotatorenmanschette. Startet die Abduktion und zentriert den Humeruskopf. Seine Sehne verläuft unter dem Acromion – häufig betroffen bei Impingement und Rotatorenmanschettenrissen.',d:'Arm hinter dem Rücken in Innenrotation sanft zur Gegenseite ziehen.',c:'Leichte Gewichte reichen: Scaption (Arm in der Schulterblattebene, ca. 30° vor der Seite) bis Schulterhöhe.'},
+{id:'infra',n:'Untergrätenmuskel',l:'M. infraspinatus',r:'Schulter',o:'Fossa infraspinata scapulae',a:'Tuberculum majus humeri (mittlere Facette)',i:'N. suprascapularis (C4–C6)',f:'*sh-ar',k:'Rotatorenmanschette (SITS: Supraspinatus, Infraspinatus, Teres minor, Subscapularis) und wichtigster Außenrotator.',d:'Sleeper Stretch: auf der Seite liegen, Arm 90° vor dem Körper, Unterarm sanft Richtung Boden drücken.',c:'Außenrotation am Kabel mit gerolltem Handtuch zwischen Ellenbogen und Rumpf – verhindert Ausweichen.'},
+{id:'tminor',n:'Kleiner Rundmuskel',l:'M. teres minor',r:'Schulter',o:'Margo lateralis scapulae (mittleres Drittel)',a:'Tuberculum majus humeri (untere Facette)',i:'N. axillaris (C5–C6)',f:'*sh-ar sh-add',k:'Rotatorenmanschette, arbeitet mit dem Infraspinatus. Merke: Teres minor gehört dazu, Teres major nicht.',d:'Wie Infraspinatus: Innenrotation, z. B. Sleeper Stretch.',c:'Face Pulls und Außenrotationen trainieren ihn mit.'},
+{id:'subsc',n:'Unterschulterblattmuskel',l:'M. subscapularis',r:'Schulter',o:'Fossa subscapularis (Vorderfläche der Scapula)',a:'Tuberculum minus humeri',i:'Nn. subscapulares (C5–C7)',f:'*sh-ir sh-add',k:'Kräftigster Muskel der Rotatorenmanschette und ihr einziger Innenrotator; sichert den Humeruskopf nach vorn.',d:'Unterarm an den Türrahmen, Ellenbogen 90° am Körper, Oberkörper vom Arm wegdrehen (Außenrotation).',c:'Belly-Press-Test: Hand flach auf den Bauch drücken und den Ellenbogen vorn halten – zeigt seine Kraft.'},
+{id:'pect',n:'Großer Brustmuskel',l:'M. pectoralis major',r:'Brust',o:'Pars clavicularis: mediale Hälfte der Clavicula; Pars sternocostalis: Sternum, Rippenknorpel 1–6; Pars abdominalis: vorderes Blatt der Rektusscheide',a:'Crista tuberculi majoris humeri',i:'Nn. pectorales medialis et lateralis (C5–Th1)',f:'*sh-add *sh-ir sh-flex atem',k:'Stärkster Adduktor und Innenrotator der Schulter. Bei aufgestütztem Arm hebt er den Brustkorb (Atemhilfsmuskel).',d:'Unterarm an den Türrahmen (Ellenbogen auf Schulterhöhe), Oberkörper nach vorn drehen. Höherer Arm dehnt die unteren Fasern.',c:'Schrägbank betont den klavikulären Teil, Dips und Negativbank den unteren. Schulterblätter beim Bankdrücken zurück und unten.'},
+{id:'pmin',n:'Kleiner Brustmuskel',l:'M. pectoralis minor',r:'Brust',o:'3.–5. Rippe',a:'Processus coracoideus scapulae',i:'Nn. pectorales medialis et lateralis (C6–Th1)',f:'*sc-depr *sc-prot sc-med atem',k:'Kippt das Schulterblatt nach vorn-unten. Verkürzung wird oft mit „runden Schultern“ verbunden; wie stark das Schmerzen beeinflusst, ist individuell.',d:'Unterarm hoch an den Türrahmen (Arm ca. 120–150°), Schulterblatt nach hinten-unten ziehen und die Brust nach vorn schieben.',c:'Bei Dips und in der Startphase von Klimmzügen (Schultern senken) aktiv.'},
+{id:'serr',n:'Vorderer Sägemuskel',l:'M. serratus anterior',r:'Brust',o:'Außenfläche der 1.–9. Rippe',a:'Margo medialis scapulae (Angulus superior bis Angulus inferior)',i:'N. thoracicus longus (C5–C7)',f:'*sc-prot *sc-lat atem',k:'Hält das Schulterblatt am Brustkorb und dreht es aufwärts. Ausfall des N. thoracicus longus → Scapula alata.',d:'Schwer isoliert zu dehnen; Schulterblätter zusammenziehen, z. B. Hände hinter dem Rücken verschränken.',c:'Push-up Plus: am Ende des Liegestützes die Schulterblätter aktiv auseinanderschieben. Wichtig für schmerzfreies Überkopfdrücken.'},
+{id:'bic',n:'Zweiköpfiger Oberarmmuskel',l:'M. biceps brachii',r:'Oberarm',o:'Caput longum: Tuberculum supraglenoidale scapulae; Caput breve: Processus coracoideus',a:'Tuberositas radii, Aponeurosis m. bicipitis brachii',i:'N. musculocutaneus (C5–C6)',f:'*el-flex *ua-sup sh-flex',k:'Stärkster Supinator bei gebeugtem Ellenbogen („Korkenzieher-Muskel“). Die lange Sehne verläuft durch das Schultergelenk.',d:'Arm gestreckt hinter den Körper führen, Handfläche nach unten (Pronation), z. B. an einer Wand.',c:'Supiniert curlen (kleiner Finger hoch). Schrägbank-Curls belasten den langen Kopf in Dehnung.'},
+{id:'brach',n:'Oberarmmuskel',l:'M. brachialis',r:'Oberarm',o:'Distale Hälfte der Vorderfläche des Humerus',a:'Tuberositas ulnae',i:'N. musculocutaneus (C5–C6), anteilig N. radialis',f:'*el-flex',k:'Reiner Ellenbogenbeuger – arbeitet in jeder Unterarmstellung, weil er an der Ulna ansetzt.',d:'Ellenbogen vollständig strecken; separat kaum zu dehnen.',c:'Reverse-Curls (Obergriff) und Hammer-Curls verlagern Arbeit auf Brachialis und Brachioradialis.'},
+{id:'tri',n:'Dreiköpfiger Oberarmmuskel',l:'M. triceps brachii',r:'Oberarm',o:'Caput longum: Tuberculum infraglenoidale scapulae; Caput laterale: Rückfläche des Humerus proximal-lateral des Sulcus n. radialis; Caput mediale: distal-medial des Sulcus',a:'Olecranon ulnae',i:'N. radialis (C6–C8)',f:'*el-ext sh-ext sh-add',k:'Einziger nennenswerter Ellenbogenstrecker. Das Caput longum überquert auch das Schultergelenk.',d:'Arm über den Kopf, Ellenbogen maximal beugen und mit der anderen Hand nach hinten ziehen – dehnt besonders den langen Kopf.',c:'Überkopf-Varianten belasten den langen Kopf in Dehnung; Pushdowns eher die kurzen Köpfe.'},
+{id:'brrad',n:'Oberarm-Speichen-Muskel',l:'M. brachioradialis',r:'Unterarm',o:'Margo lateralis humeri (distal), Septum intermusculare laterale',a:'Processus styloideus radii',i:'N. radialis (C5–C6)',f:'*el-flex ua-sup ua-pro',k:'Beugt am stärksten in Neutralstellung (Daumen oben) und führt den Unterarm in die Mittelstellung zurück.',d:'Ellenbogen strecken und Unterarm pronieren.',c:'Hammer-Curls treffen ihn am stärksten.'},
+{id:'flex',n:'Unterarmbeuger',l:'Mm. flexores antebrachii (Gruppe)',r:'Unterarm',o:'Gemeinsamer Ursprung am Epicondylus medialis humeri (u. a. M. flexor carpi radialis et ulnaris, M. palmaris longus, M. flexor digitorum superficialis, M. pronator teres)',a:'Handwurzel, Mittelhandknochen, Fingerglieder; M. pronator teres: Radius',i:'N. medianus; M. flexor carpi ulnaris: N. ulnaris',f:'*hd-flex *fi-flex ua-pro el-flex',k:'Überlastung des gemeinsamen Ursprungs → „Golferellenbogen“ (Epicondylitis medialis).',d:'Arm gestreckt, Handfläche nach vorn, Finger mit der anderen Hand nach hinten ziehen.',c:'Griffkraft limitiert oft Kreuzheben und Klimmzüge – Farmer’s Walks und Dead Hangs trainieren sie.'},
+{id:'ext',n:'Unterarmstrecker',l:'Mm. extensores antebrachii (Gruppe)',r:'Unterarm',o:'Gemeinsamer Ursprung am Epicondylus lateralis humeri (u. a. M. extensor carpi radialis longus et brevis, M. extensor digitorum, M. extensor carpi ulnaris)',a:'Basen der Mittelhandknochen, Dorsalaponeurose der Finger',i:'N. radialis (R. profundus)',f:'*hd-ext *fi-ext',k:'Überlastung des gemeinsamen Ursprungs → „Tennisellenbogen“ (Epicondylitis lateralis). Radialisparese → Fallhand.',d:'Arm gestreckt, Faust machen und das Handgelenk nach unten beugen.',c:'Exzentrisches Training der Handgelenkstrecker ist beim Tennisellenbogen gut untersucht.'},
+{id:'lat',n:'Breiter Rückenmuskel',l:'M. latissimus dorsi',r:'Rücken',o:'Dornfortsätze Th7–L5 über die Fascia thoracolumbalis, Os sacrum, Crista iliaca, 10.–12. Rippe, oft Angulus inferior scapulae',a:'Crista tuberculi minoris humeri',i:'N. thoracodorsalis (C6–C8)',f:'*sh-add *sh-ir *sh-ext atem',k:'Flächenmäßig größter Muskel. „Schürzenbindermuskel“: führt die Hand hinter den Rücken. Hilft beim Husten.',d:'Am Türrahmen oder an einer Stange hängen bzw. Arm über Kopf und Oberkörper zur Gegenseite neigen.',c:'Beim Kreuzheben hält er die Stange am Körper („Achseln zusammendrücken“).'},
+{id:'teres',n:'Großer Rundmuskel',l:'M. teres major',r:'Rücken',o:'Angulus inferior scapulae',a:'Crista tuberculi minoris humeri',i:'N. thoracodorsalis bzw. N. subscapularis (C5–C7)',f:'*sh-ir sh-add sh-ext',k:'„Kleiner Bruder des Latissimus“: gleicher Ansatz, gleiche Funktion. Nicht Teil der Rotatorenmanschette.',d:'Wie Latissimus: Arm über Kopf, Rumpf zur Gegenseite neigen.',c:'Wird bei allen Zugübungen mit Arm-Adduktion (Latzug, Klimmzug) mittrainiert.'},
+{id:'rect',n:'Gerader Bauchmuskel',l:'M. rectus abdominis',r:'Rumpf',o:'Rippenknorpel der 5.–7. Rippe, Processus xiphoideus',a:'Os pubis (zwischen Tuberculum pubicum und Symphyse)',i:'Nn. intercostales (Th5–Th12)',f:'*ru-flex ru-stab atem',k:'Die Intersectiones tendineae teilen ihn in Felder („Sixpack“). Richtet bei fixiertem Brustkorb das Becken auf.',d:'Bauchlage, mit den Händen hochdrücken (Kobra) oder rückwärts über einen Ball legen.',c:'Beim Beinheben arbeitet vor allem der Iliopsoas – der Bauch erst, wenn das Becken einrollt.'},
+{id:'obl',n:'Äußerer schräger Bauchmuskel',l:'M. obliquus externus abdominis',r:'Rumpf',o:'Außenfläche der 5.–12. Rippe',a:'Labium externum der Crista iliaca, Lig. inguinale, Rektusscheide (Linea alba)',i:'Nn. intercostales (Th5–Th12), N. iliohypogastricus, N. ilioinguinalis',f:'*ru-rot *ru-lat ru-flex ru-stab atem',k:'Faserverlauf wie „Hände in die Hosentaschen“. Einseitig: Seitneigung zur gleichen, Drehung zur Gegenseite.',d:'Im Stand Arm über Kopf und zur Gegenseite neigen; oder Rumpfdrehung in Rückenlage.',c:'Im Sport bremst er vor allem Drehungen – Anti-Rotation (Pallof Press) trainiert ihn funktionell.'},
+{id:'oi',n:'Innerer schräger Bauchmuskel',l:'M. obliquus internus abdominis',r:'Rumpf',o:'Fascia thoracolumbalis, Linea intermedia der Crista iliaca, laterale Hälfte des Lig. inguinale',a:'Unterränder der 10.–12. Rippe, Rektusscheide (Linea alba)',i:'Nn. intercostales (Th8–Th12), N. iliohypogastricus, N. ilioinguinalis',f:'*ru-rot *ru-lat ru-flex ru-stab atem',k:'Einseitig dreht er zur gleichen Seite. Bei Drehung nach rechts arbeiten der rechte Internus und der linke Externus als diagonale Schlinge zusammen.',d:'Wie äußerer schräger Bauchmuskel: Seitneigung und Drehung zur Gegenseite.',c:'Holzhacker und Pallof Press trainieren die diagonale Schlinge.'},
+{id:'ta',n:'Querer Bauchmuskel',l:'M. transversus abdominis',r:'Rumpf',o:'Innenfläche der 7.–12. Rippenknorpel, Fascia thoracolumbalis, Crista iliaca, Lig. inguinale',a:'Rektusscheide, Linea alba',i:'Nn. intercostales (Th7–Th12), N. iliohypogastricus, N. ilioinguinalis, N. genitofemoralis',f:'*ru-stab atem',k:'Tiefster Bauchmuskel, wirkt wie ein Korsett: erhöht den intraabdominalen Druck und stabilisiert die Lendenwirbelsäule.',d:'Kein klassischer Dehnungsmuskel – tiefe Bauchatmung entspannt ihn.',c:'Für schweres Heben eher Bracing (360°-Spannung) als reines Bauch-Einziehen.'},
+{id:'dia',n:'Zwerchfell',l:'Diaphragma',r:'Rumpf',o:'Pars sternalis: Processus xiphoideus; Pars costalis: Innenfläche der 7.–12. Rippe; Pars lumbalis: Wirbelkörper L1–L3',a:'Centrum tendineum',i:'N. phrenicus (C3–C5)',f:'*atem ru-stab',k:'Wichtigster Einatemmuskel: zieht sich zusammen und senkt die Kuppel. Bildet mit Bauchwand und Beckenboden den Druckzylinder des Rumpfes. Merke: „C3, 4, 5 keeps the diaphragm alive.“',d:'Nicht im üblichen Sinn dehnbar; vollständiges Ausatmen bringt ihn in seine längste Position.',c:'Bracing-Cue: vor der schweren Wiederholung tief in Bauch und Flanken atmen, dann Spannung aufbauen.'},
+{id:'erec',n:'Rückenstrecker',l:'M. erector spinae',r:'Rücken',o:'Os sacrum, Crista iliaca, Dorn- und Querfortsätze (Sammelbegriff: Mm. iliocostalis, longissimus, spinalis)',a:'Rippen, Quer- und Dornfortsätze höherer Wirbel bis Processus mastoideus',i:'Rr. posteriores der Spinalnerven',f:'*ru-ext ru-lat ru-stab hws-ext',k:'Haltemuskel gegen die Schwerkraft. Beidseitig: Streckung, einseitig: Seitneigung.',d:'Rückenlage, Knie zur Brust ziehen; oder Kindhaltung.',c:'Beim Kreuzheben arbeitet er fast nur isometrisch – die Wirbelsäule bleibt neutral, die Bewegung kommt aus der Hüfte.'},
+{id:'multi',n:'Vielgespaltener Muskel',l:'M. multifidus',r:'Rücken',o:'Os sacrum, Processus mamillares der LWS, Querfortsätze der BWS, Gelenkfortsätze C4–C7',a:'Dornfortsätze 2–4 Segmente höher',i:'Rr. posteriores der Spinalnerven',f:'*ru-stab ru-ext ru-rot',k:'Kurzer, tiefer Segmentstabilisator, vor allem lumbal kräftig. Bei Rückenschmerz ist eine veränderte Aktivierung beschrieben.',d:'Wie Rückenstrecker: Knie zur Brust, Rücken rund.',c:'Bird Dog trainiert ihn bei geringer Druckbelastung der Wirbelsäule.'},
+{id:'ql',n:'Viereckiger Lendenmuskel',l:'M. quadratus lumborum',r:'Rücken',o:'Crista iliaca, Lig. iliolumbale',a:'12. Rippe, Processus costales L1–L4',i:'N. subcostalis (Th12), Plexus lumbalis (L1–L4)',f:'*ru-lat ru-stab ru-ext atem',k:'Einseitig: Seitneigung und Hochziehen des Beckens. Stabilisiert die Lendenwirbelsäule seitlich, z. B. beim einseitigen Tragen.',d:'Im Stand oder Sitz Arm über Kopf und zur Gegenseite neigen.',c:'Suitcase Carry und Seitstütz trainieren ihn gezielt.'},
+{id:'gmax',n:'Großer Gesäßmuskel',l:'M. gluteus maximus',r:'Hüfte & Gesäß',o:'Os ilium hinter der Linea glutea posterior, Os sacrum, Os coccygis, Fascia thoracolumbalis, Lig. sacrotuberale',a:'Tuberositas glutea femoris, Tractus iliotibialis',i:'N. gluteus inferior (L5–S2)',f:'*hu-ext *hu-ar hu-abd hu-add',k:'Kräftigster Hüftstrecker – entscheidend beim Treppensteigen, Aufstehen, Sprinten und Springen, wenig beim normalen Gehen.',d:'Rückenlage, Knie zur gegenüberliegenden Schulter ziehen.',c:'Hip Thrust belastet ihn bei gestreckter Hüfte, die tiefe Kniebeuge in Dehnung – beides ergänzt sich.'},
+{id:'gmed',n:'Mittlerer Gesäßmuskel',l:'M. gluteus medius',r:'Hüfte & Gesäß',o:'Facies glutea ossis ilii zwischen Linea glutea anterior und posterior',a:'Trochanter major femoris',i:'N. gluteus superior (L4–S1)',f:'*hu-abd hu-ir hu-ar hu-flex hu-ext',k:'Hält das Becken im Einbeinstand waagerecht. Schwäche → Trendelenburg-Zeichen (Becken sinkt zur Spielbeinseite).',d:'Im Stand das Bein hinter dem Standbein kreuzen und die Hüfte zur Seite schieben.',c:'Knie fallen bei der Kniebeuge nach innen? Seitstütz, Band-Seitschritte und einbeinige Übungen.'},
+{id:'gmin',n:'Kleiner Gesäßmuskel',l:'M. gluteus minimus',r:'Hüfte & Gesäß',o:'Facies glutea ossis ilii zwischen Linea glutea anterior und inferior',a:'Trochanter major (Vorderrand)',i:'N. gluteus superior (L4–S1)',f:'*hu-abd hu-ir hu-flex',k:'Liegt unter dem Medius und stabilisiert mit ihm das Becken; seine vorderen Fasern rotieren innen.',d:'Wie Gluteus medius: Bein hinter dem Standbein kreuzen.',c:'Wird bei Abduktions- und Einbeinübungen mittrainiert.'},
+{id:'tfl',n:'Schenkelbindenspanner',l:'M. tensor fasciae latae',r:'Hüfte & Gesäß',o:'Spina iliaca anterior superior',a:'Über den Tractus iliotibialis am Condylus lateralis tibiae (Tuberculum Gerdy)',i:'N. gluteus superior (L4–L5)',f:'*hu-abd hu-flex hu-ir',k:'Spannt den Tractus iliotibialis und stabilisiert so Hüfte und Knie von außen.',d:'Im Stand das Bein hinter dem Körper kreuzen und die Hüfte zur Seite schieben.',c:'Beim seitlichen Beinheben mit nach vorn gekipptem Becken übernimmt er – Bein leicht nach hinten führen, Fußspitze neutral.'},
+{id:'ilio',n:'Lenden-Darmbein-Muskel',l:'M. iliopsoas',r:'Hüfte & Gesäß',o:'M. psoas major: Wirbelkörper Th12–L4 und Processus costales L1–L5; M. iliacus: Fossa iliaca',a:'Trochanter minor femoris',i:'Plexus lumbalis, N. femoralis (L1–L4)',f:'*hu-flex hu-ar ru-flex',k:'Stärkster Hüftbeuger. An der Oberfläche nur in der Leiste sichtbar, der Rest liegt in der Tiefe.',d:'Halbkniender Ausfallschritt: Gesäß anspannen, Becken aufrichten, Hüfte nach vorn schieben.',c:'Beim Sit-up mit fixierten Füßen arbeitet vor allem er – für den Bauch Crunches oder Reverse Crunches mit Beckenkippung.'},
+{id:'pirif',n:'Birnenförmiger Muskel',l:'M. piriformis',r:'Hüfte & Gesäß',o:'Facies pelvica des Os sacrum',a:'Spitze des Trochanter major',i:'Direkte Äste des Plexus sacralis (S1–S2)',f:'*hu-ar hu-abd hu-ext',k:'Ab ca. 60° Hüftbeugung kehrt sich seine Rotationswirkung um. Der N. ischiadicus läuft meist unter ihm hindurch – Grundlage des Piriformis-Syndroms.',d:'Rückenlage, Knöchel auf das andere Knie legen (Figur 4) und beide Beine zur Brust ziehen.',c:'Clamshells und Hip Airplanes trainieren die Außenrotatoren.'},
+{id:'dext',n:'Tiefe Hüftaußenrotatoren',l:'Mm. gemelli, obturatorius internus, quadratus femoris',r:'Hüfte & Gesäß',o:'Rand des Foramen obturatum, Spina ischiadica, Tuber ischiadicum',a:'Fossa trochanterica, Crista intertrochanterica',i:'Direkte Äste des Plexus sacralis (L4–S2)',f:'*hu-ar hu-add',k:'Zentrieren den Hüftkopf in der Pfanne – vergleichbar mit der Rotatorenmanschette der Schulter.',d:'Wie Piriformis: Figur-4-Dehnung.',c:'Gute Kontrolle der Außenrotation hilft, das Knie bei Kniebeuge und Landung über dem Fuß zu halten.'},
+{id:'add',n:'Schenkelanzieher',l:'Mm. adductores (Gruppe)',r:'Oberschenkel',o:'Os pubis, Ramus ossis ischii; M. adductor magnus zusätzlich Tuber ischiadicum (Mm. adductor longus, brevis, magnus, M. gracilis, M. pectineus)',a:'Labium mediale der Linea aspera, Tuberculum adductorium; M. gracilis: Pes anserinus',i:'N. obturatorius (L2–L4); hinterer Teil des M. adductor magnus: N. tibialis',f:'*hu-add hu-flex hu-ext',k:'Typische Zerrung bei Fußball und Eishockey. Der M. gracilis überquert als einziger auch das Knie.',d:'Breite Grätsche oder Schmetterlingssitz, Knie sanft nach unten.',c:'Der Adductor magnus ist ein starker Hüftstrecker – er arbeitet in der tiefen Kniebeuge und beim Kreuzheben kräftig mit.'},
+{id:'sart',n:'Schneidermuskel',l:'M. sartorius',r:'Oberschenkel',o:'Spina iliaca anterior superior',a:'Medial der Tuberositas tibiae (Pes anserinus superficialis)',i:'N. femoralis (L2–L3)',f:'hu-flex hu-abd hu-ar kn-flex kn-ir',k:'Längster Muskel des Körpers; führt in den „Schneidersitz“. Pes anserinus = Sartorius, Gracilis, Semitendinosus („Say Grace before Tea“).',d:'Hüftbeuger-Dehnung im Kniestand mit leichter Innenrotation der Hüfte.',c:'Kaum Kraftquelle, aber Teil der medialen Kniestabilisation.'},
+{id:'rfem',n:'Gerader Schenkelmuskel',l:'M. rectus femoris',r:'Oberschenkel',o:'Spina iliaca anterior inferior, oberer Rand des Acetabulums',a:'Über Patella und Lig. patellae an der Tuberositas tibiae',i:'N. femoralis (L2–L4)',f:'*kn-ext *hu-flex',k:'Einziger zweigelenkiger Kopf des M. quadriceps femoris – beugt zusätzlich die Hüfte (Schussbewegung).',d:'Im Stand Ferse zum Gesäß, Becken aufrichten, Knie zeigt nach unten – nicht ins Hohlkreuz ausweichen.',c:'In der Kniebeuge verändert er seine Länge kaum. Beinstrecker mit zurückgelehnter Lehne trainiert ihn in Dehnung.'},
+{id:'vlat',n:'Äußerer Schenkelmuskel',l:'M. vastus lateralis',r:'Oberschenkel',o:'Trochanter major, Labium laterale der Linea aspera',a:'Über Patella und Lig. patellae an der Tuberositas tibiae',i:'N. femoralis (L2–L4)',f:'*kn-ext',k:'Größter Kopf des M. quadriceps femoris.',d:'Ferse zum Gesäß ziehen (Quadrizepsdehnung).',c:'Isolieren lässt er sich kaum – Kniebeuge, Beinpresse und Split Squats trainieren ihn kräftig.'},
+{id:'vmed',n:'Innerer Schenkelmuskel',l:'M. vastus medialis',r:'Oberschenkel',o:'Labium mediale der Linea aspera, distaler Teil der Linea intertrochanterica',a:'Über Patella und Lig. patellae an der Tuberositas tibiae',i:'N. femoralis (L2–L4)',f:'*kn-ext',k:'Die tropfenförmige untere Portion zieht die Patella nach medial und unterstützt ihre Führung.',d:'Ferse zum Gesäß ziehen (Quadrizepsdehnung).',c:'Tiefe Kniebeugen und Split Squats trainieren ihn gut; gezielte Isolation über die Fußstellung ist kaum belegt.'},
+{id:'vint',n:'Mittlerer Schenkelmuskel',l:'M. vastus intermedius',r:'Oberschenkel',o:'Vorder- und Außenfläche des Femurschafts',a:'Über Patella und Lig. patellae an der Tuberositas tibiae',i:'N. femoralis (L2–L4)',f:'*kn-ext',k:'Liegt direkt unter dem Rectus femoris auf dem Knochen.',d:'Ferse zum Gesäß ziehen (Quadrizepsdehnung).',c:'Arbeitet bei allen Kniestreck-Übungen mit.'},
+{id:'bfem',n:'Zweiköpfiger Schenkelmuskel',l:'M. biceps femoris',r:'Oberschenkel',o:'Caput longum: Tuber ischiadicum; Caput breve: Labium laterale der Linea aspera',a:'Caput fibulae',i:'Caput longum: N. tibialis; Caput breve: N. fibularis communis (L5–S2)',f:'*kn-flex *hu-ext kn-ar',k:'Lateraler Teil der Hamstrings und einziger Außenrotator des gebeugten Knies. Der lange Kopf ist die häufigste Sprintverletzung.',d:'Bein gestreckt auf eine Erhöhung legen und mit geradem Rücken aus der Hüfte nach vorn beugen.',c:'Nordic Curls senken das Risiko von Hamstring-Verletzungen nachweislich.'},
+{id:'semi',n:'Halbsehnen- und Plattsehnenmuskel',l:'Mm. semitendinosus et semimembranosus',r:'Oberschenkel',o:'Tuber ischiadicum',a:'M. semitendinosus: Pes anserinus superficialis; M. semimembranosus: Condylus medialis tibiae',i:'N. tibialis (L5–S2)',f:'*kn-flex *hu-ext kn-ir',k:'Mediale Hamstrings, rotieren das gebeugte Knie innen.',d:'Bein gestreckt auf eine Erhöhung legen und mit geradem Rücken aus der Hüfte nach vorn beugen.',c:'Beinbeuger trainiert die Kniefunktion, RDL die Hüftfunktion – für vollständiges Hamstring-Training beides.'},
+{id:'popl',n:'Kniekehlenmuskel',l:'M. popliteus',r:'Unterschenkel',o:'Condylus lateralis femoris, Hinterhorn des Außenmeniskus',a:'Facies posterior tibiae oberhalb der Linea m. solei',i:'N. tibialis (L4–S1)',f:'*kn-ir kn-flex',k:'„Schlüssel“ des Kniegelenks: entriegelt das gestreckte Knie zu Beginn der Beugung durch Rotation.',d:'Kaum isoliert dehnbar.',c:'Bei Schmerz in der Kniekehle (z. B. bergab laufen) an ihn denken.'},
+{id:'tib',n:'Vorderer Schienbeinmuskel',l:'M. tibialis anterior',r:'Unterschenkel',o:'Facies lateralis tibiae, Membrana interossea cruris',a:'Os cuneiforme mediale, Basis des Os metatarsale I (plantar)',i:'N. fibularis profundus (L4–L5)',f:'*fu-dex fu-sup',k:'Stärkster Fußheber. Ausfall (z. B. Fibularisparese) → Fallfuß und „Steppergang“.',d:'Im Kniestand Fußrücken auf den Boden legen und sich sanft auf die Fersen setzen.',c:'Zehenheben an der Wand (Tibialis Raises) – bei Läufern mit Schienbeinkantensyndrom häufig eingesetzt.'},
+{id:'fib',n:'Langer Wadenbeinmuskel',l:'M. fibularis (peroneus) longus',r:'Unterschenkel',o:'Caput fibulae, proximale zwei Drittel der Fibula (lateral)',a:'Os cuneiforme mediale, Basis des Os metatarsale I (plantar)',i:'N. fibularis superficialis (L5–S1)',f:'*fu-pro fu-pfl',k:'Bildet mit dem Tibialis anterior einen „Steigbügel“ unter dem Fuß. Wichtig nach Umknickverletzungen.',d:'Fuß nach innen kippen (Supination) und Fußspitze nach unten.',c:'Nach Umknicken: Gleichgewichtstraining und Eversion gegen ein Band.'},
+{id:'gast',n:'Zwillingswadenmuskel',l:'M. gastrocnemius',r:'Unterschenkel',o:'Caput mediale: Epicondylus medialis femoris; Caput laterale: Epicondylus lateralis femoris',a:'Über die Achillessehne am Tuber calcanei',i:'N. tibialis (S1–S2)',f:'*fu-pfl kn-flex fu-sup',k:'Zweigelenkig: am wirksamsten bei gestrecktem Knie. Bildet mit dem Soleus den M. triceps surae.',d:'Wadendehnung an der Wand mit gestrecktem Knie, Ferse am Boden.',c:'Stehendes Wadenheben trifft ihn; sitzend ist er aktiv insuffizient und der Soleus übernimmt.'},
+{id:'sol',n:'Schollenmuskel',l:'M. soleus',r:'Unterschenkel',o:'Caput und dorsale Fläche der Fibula, Linea musculi solei tibiae',a:'Über die Achillessehne am Tuber calcanei',i:'N. tibialis (S1–S2)',f:'*fu-pfl fu-sup',k:'Eingelenkig und ausdauernd: Haltemuskel beim Stehen und wichtige Muskelpumpe für den venösen Rückstrom.',d:'Wadendehnung an der Wand mit gebeugtem Knie.',c:'Sitzendes Wadenheben. Für Läufer zentral, weil er pro Schritt ein Vielfaches des Körpergewichts aufnimmt.'},
+{id:'tpost',n:'Hinterer Schienbeinmuskel',l:'M. tibialis posterior',r:'Unterschenkel',o:'Membrana interossea, angrenzende Rückflächen von Tibia und Fibula',a:'Os naviculare, Ossa cuneiformia, Basen der Mittelfußknochen II–IV',i:'N. tibialis (L4–L5)',f:'*fu-sup fu-pfl',k:'Wichtigster aktiver Stabilisator des Fußlängsgewölbes. Funktionsstörung → erworbener Plattfuß.',d:'Wadendehnung mit leicht nach außen gekipptem Fuß.',c:'Einbeiniges Wadenheben, ohne dass die Ferse nach außen kippt.'}
+];
+/* ---- weitere Muskeln ---- */
+M.push(
+{id:'splen',n:'Riemenmuskel',l:'M. splenius capitis et cervicis',r:'Hals & Nacken',o:'Lig. nuchae, Dornfortsätze C7–Th6',a:'Processus mastoideus, Linea nuchalis superior (capitis); Querfortsätze C1–C3 (cervicis)',i:'Rr. posteriores der Spinalnerven (C1–C6)',f:'*hws-ext *hws-rot hws-lat',k:'Einseitig dreht er den Kopf zur gleichen Seite – zusammen mit dem Sternocleidomastoideus der Gegenseite.',d:'Kinn zur Brust, Kopf zur Gegenseite neigen und leicht zur Gegenseite drehen.',c:'Nackenstrecker im Vierfüßlerstand trainieren: Kopf aus neutraler Haltung kontrolliert senken und wieder heben, ohne zu überstrecken.'},
+{id:'scal',n:'Treppenmuskeln',l:'Mm. scaleni (anterior, medius, posterior)',r:'Hals & Nacken',o:'Querfortsätze C2–C7',a:'1. Rippe (anterior, medius), 2. Rippe (posterior)',i:'Rr. anteriores der Spinalnerven (C3–C8)',f:'*atem *hws-lat hws-flex',k:'Zwischen Scalenus anterior und medius ziehen Plexus brachialis und A. subclavia hindurch (Skalenuslücke).',d:'Kopf zur Gegenseite neigen und leicht nach hinten oben schauen; mit der Hand das Brustbein nach unten fixieren.',c:'Bei Stress und schneller Brustatmung arbeiten sie übermäßig mit – Zwerchfellatmung üben entlastet sie.'},
+{id:'lcolli',n:'Tiefe Halsbeuger',l:'M. longus colli et capitis',r:'Hals & Nacken',o:'Wirbelkörper und Querfortsätze C3–Th3',a:'Wirbelkörper C1–C4, Pars basilaris des Os occipitale',i:'Rr. anteriores der Spinalnerven (C1–C6)',f:'*hws-flex hws-lat',k:'Stabilisieren die Halswirbelsäule von vorn – die „Bauchmuskeln des Nackens“.',d:'Nicht gezielt dehnbar; Kopf vorsichtig nach hinten neigen.',c:'Chin Tucks: in Rückenlage ein Doppelkinn machen und 10 s halten. Der Sternocleidomastoideus soll dabei locker bleiben.'},
+{id:'coraco',n:'Hakenarmmuskel',l:'M. coracobrachialis',r:'Oberarm',o:'Processus coracoideus scapulae',a:'Medialer Humerusschaft (Mitte)',i:'N. musculocutaneus (C6–C7)',f:'*sh-flex *sh-add',k:'Wird vom N. musculocutaneus durchbohrt.',d:'Arm gestreckt nach hinten und leicht nach außen führen.',c:'Arbeitet bei Frontheben, Bankdrücken und Fliegenden mit.'},
+{id:'pront',n:'Runder Einwärtsdreher',l:'M. pronator teres',r:'Unterarm',o:'Caput humerale: Epicondylus medialis humeri; Caput ulnare: Processus coronoideus ulnae',a:'Mitte der lateralen Radiusfläche',i:'N. medianus (C6–C7)',f:'*ua-pro el-flex',k:'Der N. medianus zieht zwischen seinen beiden Köpfen hindurch.',d:'Ellenbogen strecken und Unterarm maximal supinieren (Handfläche nach oben).',c:'Kurzhantel nur an einem Ende greifen und die Hand kontrolliert nach innen drehen.'},
+{id:'supin',n:'Auswärtsdreher',l:'M. supinator',r:'Unterarm',o:'Epicondylus lateralis humeri, Lig. collaterale radiale, Lig. anulare radii, Crista m. supinatoris ulnae',a:'Proximaler Radius (lateral)',i:'N. radialis, R. profundus (C6–C7)',f:'*ua-sup',k:'Supiniert unabhängig von der Ellenbogenstellung – bei gestrecktem Arm leistet er den Hauptteil.',d:'Ellenbogen strecken und Unterarm maximal pronieren.',c:'Supination mit gestrecktem Arm (Schraubbewegung mit einseitig gegriffener Kurzhantel).'},
+{id:'icost',n:'Zwischenrippenmuskeln',l:'Mm. intercostales externi et interni',r:'Rumpf',o:'Unterrand der jeweils oberen Rippe',a:'Oberrand der jeweils unteren Rippe',i:'Nn. intercostales (Th1–Th11)',f:'*atem ru-rot',k:'Externi heben die Rippen (Einatmung), Interni senken sie (forcierte Ausatmung).',d:'Seitneigung mit Arm über Kopf und tief in die gedehnte Flanke einatmen.',c:'Atemtraining und Rotationsübungen beanspruchen sie mit.'},
+{id:'levani',n:'Beckenboden (Afterheber)',l:'M. levator ani',r:'Rumpf',o:'Os pubis, Arcus tendineus m. levatoris ani, Spina ischiadica',a:'Lig. anococcygeum, Os coccygis, Centrum tendineum perinei',i:'N. pudendus und direkte Äste des Plexus sacralis (S3–S4)',f:'*ru-stab atem',k:'Hauptteil des Beckenbodens: trägt die Beckenorgane und arbeitet mit Zwerchfell und Bauchmuskeln am Rumpfdruck.',d:'Entspannen statt dehnen: tiefe Bauchatmung, tiefe Hocke.',c:'Ansteuerung üben: beim Ausatmen sanft nach innen-oben ziehen, beim Einatmen loslassen. Springen, Laufen und schweres Heben belasten ihn stark.'},
+{id:'addm',n:'Großer Schenkelanzieher',l:'M. adductor magnus',r:'Oberschenkel',o:'Ramus inferior ossis pubis, Ramus ossis ischii, Tuber ischiadicum',a:'Labium mediale der Linea aspera, Tuberculum adductorium',i:'N. obturatorius (L2–L4); hinterer Teil: N. tibialis (L4)',f:'*hu-add *hu-ext',k:'Sein hinterer Teil verhält sich wie ein Hamstring und ist ein kräftiger Hüftstrecker.',d:'Breite Grätsche mit vorgebeugtem Oberkörper.',c:'Tiefe Kniebeuge mit breitem Stand, Kreuzheben und Sumo-Kreuzheben trainieren ihn stark.'},
+{id:'grac',n:'Schlankmuskel',l:'M. gracilis',r:'Oberschenkel',o:'Ramus inferior ossis pubis',a:'Pes anserinus superficialis (medial der Tuberositas tibiae)',i:'N. obturatorius (L2–L3)',f:'*hu-add kn-flex kn-ir hu-flex',k:'Einziger Adduktor, der auch das Knie überquert. Wird häufig als Sehnentransplantat bei Kreuzbandplastiken genutzt.',d:'Breite Grätsche mit gestreckten Knien.',c:'Wird bei Adduktions- und Beinbeuger-Übungen mittrainiert.'},
+{id:'pectin',n:'Kammmuskel',l:'M. pectineus',r:'Oberschenkel',o:'Pecten ossis pubis',a:'Linea pectinea femoris',i:'N. femoralis und N. obturatorius (L2–L3)',f:'*hu-add *hu-flex hu-ar',k:'Liegt zwischen Iliopsoas und Adductor longus im Schenkeldreieck und ist doppelt innerviert.',d:'Hüftbeuger-Dehnung im Kniestand mit leicht abgespreiztem Bein.',c:'Arbeitet bei Hüftbeugung und Adduktion mit.'},
+{id:'extdl',n:'Langer Zehenstrecker',l:'M. extensor digitorum longus',r:'Unterschenkel',o:'Condylus lateralis tibiae, Caput und Vorderkante der Fibula, Membrana interossea',a:'Dorsalaponeurose der 2.–5. Zehe',i:'N. fibularis profundus (L5–S1)',f:'*fu-dex fu-pro',k:'Hebt Zehen und Fuß; arbeitet mit dem Tibialis anterior, damit der Fuß in der Schwungphase nicht hängt.',d:'Im Kniestand Fußrücken und Zehen auf den Boden legen.',c:'Tibialis Raises und Zehenheben.'},
+{id:'fhl',n:'Langer Großzehenbeuger',l:'M. flexor hallucis longus',r:'Unterschenkel',o:'Hintere Fläche der Fibula (distale zwei Drittel), Membrana interossea',a:'Endglied der Großzehe (plantar)',i:'N. tibialis (S1–S2)',f:'*fu-pfl fu-sup',k:'Wichtig für den Abdruck über die Großzehe beim Gehen, Laufen und Springen.',d:'Fuß anziehen und gleichzeitig die Großzehe nach oben ziehen.',c:'Zehenstand mit Druck über die Großzehe, Barfußtraining.'}
+);
+Object.assign(M.find(m=>m.id==='add'),{n:'Langer und kurzer Schenkelanzieher',l:'Mm. adductor longus et brevis',o:'Os pubis (Ramus superior bzw. inferior, unterhalb des Tuberculum pubicum)',a:'Labium mediale der Linea aspera (oberes und mittleres Drittel)',i:'N. obturatorius (L2–L4)',f:'*hu-add hu-flex',k:'Der Adductor longus ist der am häufigsten verletzte Adduktor; seine Sehne ist am Schambein gut tastbar.',d:'Breite Grätsche oder Schmetterlingssitz, Knie sanft nach unten.',c:'Copenhagen Plank und Adduktionsmaschine. Bei Fußballern gehören sie ins Präventionsprogramm.'});
+/* Lateinische Kurznamen */
+const SN={scm:'Sternocleidomastoideus',levsc:'Levator scapulae',trap:'Trapezius',rhomb:'Rhomboidei',delt:'Deltoideus',supra:'Supraspinatus',infra:'Infraspinatus',tminor:'Teres minor',subsc:'Subscapularis',pect:'Pectoralis major',pmin:'Pectoralis minor',serr:'Serratus anterior',bic:'Biceps brachii',brach:'Brachialis',tri:'Triceps brachii',brrad:'Brachioradialis',flex:'Flexores antebrachii',ext:'Extensores antebrachii',lat:'Latissimus dorsi',teres:'Teres major',rect:'Rectus abdominis',obl:'Obliquus externus abdominis',oi:'Obliquus internus abdominis',ta:'Transversus abdominis',dia:'Diaphragma',erec:'Erector spinae',multi:'Multifidus',ql:'Quadratus lumborum',gmax:'Gluteus maximus',gmed:'Gluteus medius',gmin:'Gluteus minimus',tfl:'Tensor fasciae latae',ilio:'Iliopsoas',pirif:'Piriformis',dext:'Gemelli & Obturatorius internus',add:'Adductor longus/brevis',sart:'Sartorius',rfem:'Rectus femoris',vlat:'Vastus lateralis',vmed:'Vastus medialis',vint:'Vastus intermedius',bfem:'Biceps femoris',semi:'Semitendinosus/-membranosus',popl:'Popliteus',tib:'Tibialis anterior',fib:'Fibularis longus',gast:'Gastrocnemius',sol:'Soleus',tpost:'Tibialis posterior',splen:'Splenius',scal:'Scaleni',lcolli:'Longus colli/capitis',coraco:'Coracobrachialis',pront:'Pronator teres',supin:'Supinator',icost:'Intercostales',levani:'Levator ani',addm:'Adductor magnus',grac:'Gracilis',pectin:'Pectineus',extdl:'Extensor digitorum longus',fhl:'Flexor hallucis longus'};
+/* Typische Probleme und Beschwerden */
+const PB={
+scm:'Verspannt bei vorgeschobener Kopfhaltung; Triggerpunkte können Kopfschmerz an Stirn, Schläfe und hinter dem Ohr auslösen. Verkürzung → Schiefhals.',
+levsc:'Schmerz am oberen Schulterblattwinkel und „steifer Nacken“ mit eingeschränkter Kopfdrehung, oft nach ungünstiger Schlafposition oder langem Sitzen.',
+trap:'Oberer Teil: Nacken-Schulter-Verspannung und Spannungskopfschmerz. Unterer Teil oft zu schwach → Schulterblatt kontrolliert schlecht (Dyskinesie). Schädigung des N. accessorius (z. B. nach Operationen am Hals) → hängende Schulter, Armheben erschwert.',
+rhomb:'Brennender Schmerz zwischen den Schulterblättern bei langem Sitzen – meist eher überdehnt und ermüdet als verkürzt.',
+delt:'Schmerz außen am Oberarm stammt oft gar nicht vom Deltoideus, sondern wird von Rotatorenmanschette oder Schleimbeutel (Bursitis subacromialis) fortgeleitet. Nach Schulterluxation kann der N. axillaris verletzt sein → Abduktionsschwäche, Taubheit außen am Oberarm.',
+supra:'Impingement-Syndrom (schmerzhafter Bogen beim Seitheben ca. 60–120°), Tendinopathie, Kalkschulter und Risse – häufiger ab etwa 40. Typisch: Nachtschmerz beim Liegen auf der Schulter.',
+infra:'Hinterer Schulterschmerz bei Wurf- und Überkopfsportlern. Einengung des N. suprascapularis (z. B. Volleyball) → sichtbarer Muskelschwund und Außenrotationsschwäche.',
+tminor:'Selten isoliert betroffen; bei Werfern Teil des hinteren Schulterschmerzes.',
+subsc:'Riss nach Luxation oder Sturz → Innenrotationsschwäche (Lift-off- und Belly-Press-Test auffällig) und vordere Instabilität.',
+pect:'Sehnenriss beim schweren Bankdrücken, meist in der Absenkphase: plötzlicher Schmerz, Bluterguss, Delle an der vorderen Achselfalte – zeitnah ärztlich abklären.',
+pmin:'Kann den Gefäß-Nerven-Strang zum Arm einengen (Thoracic-outlet-Syndrom: Kribbeln, schwerer Arm). Verkürzung kippt das Schulterblatt nach vorn.',
+serr:'Scapula alata nach Schädigung des N. thoracicus longus (z. B. schwerer Rucksack, Operation). Ermüdung bei Überkopfsport, seitlicher Rippenschmerz.',
+bic:'Reizung der langen Sehne (Schmerz vorn an der Schulter), SLAP-Läsion am Pfannenrand. Riss der langen Sehne → „Popeye-Zeichen“, oft wenig Kraftverlust. Riss am Ellenbogen → deutlicher Supinationsverlust, meist operativ.',
+brach:'Zerrung oder Überlastung bei ungewohnten Hammer- und Reverse-Curls oder Klettern. Nach schwerer Ellenbogenverletzung kann sich Knochen im Muskel bilden (Myositis ossificans).',
+tri:'Sehnenreizung am Olecranon bei viel Drücken (Bankdrücken, Dips); Sehnenriss selten.',
+brrad:'Schmerz außen am Unterarm bei viel Greifen und Hammerbewegungen, nahe der Tennisellenbogen-Region.',
+flex:'Golferellenbogen (Schmerz innen am Ellenbogen beim Greifen). Reizung des N. ulnaris am Ellenbogen → Kribbeln im kleinen Finger.',
+ext:'Tennisellenbogen – auch im Kraftsport häufig durch viel Griffarbeit. Radialisschädigung → Fallhand.',
+lat:'Zerrung bei Klimmzügen oder Würfen, Schmerz hinter der Achsel oder seitlich am Rumpf. Verkürzung begrenzt die Überkopfposition: Arm geht nur mit Hohlkreuz ganz nach oben.',
+teres:'Wie Latissimus: begrenzt bei Verkürzung das Armheben; Schmerz hinten an der Achsel bei Kletterern und Werfern.',
+rect:'Rektusdiastase (Auseinanderweichen an der Linea alba, häufig nach Schwangerschaft): Belastung langsam steigern und Ausbeulen vermeiden. Zerrungen bei Aufschlag- und Wurfsportarten.',
+obl:'Seitenzerrung bei Rotationssportarten (Werfen, Golf, Tennis). Schmerz in der Leiste, wo er am Leistenband ansetzt.',
+oi:'Wie Externus: Zerrung bei explosiven Drehungen, Beschwerden in der Leistenregion.',
+ta:'Verzögerte Ansteuerung bei Rückenschmerz beschrieben. Beteiligt an Rektusdiastase und Bauchwandbrüchen (Hernien).',
+dia:'Seitenstechen beim Laufen (Ursache nicht ganz geklärt). Dauerhafte Brustatmung bei Stress belastet Nacken- und Atemhilfsmuskeln.',
+erec:'Häufigster Ort für „Hexenschuss“-Verspannungen; meist unspezifischer Rückenschmerz, der durch Bewegung besser wird. Warnzeichen wie Taubheit im Reithosenbereich, Lähmung, Blasenstörung oder Fieber sofort ärztlich abklären.',
+multi:'Bei chronischem Rückenschmerz sind Muskelschwund und Fetteinlagerung beschrieben – gezieltes Training kann helfen.',
+ql:'Einseitiger tiefer Kreuzschmerz, besonders beim Umdrehen im Bett oder Aufstehen; kann ein „schiefes Becken“ vortäuschen.',
+gmax:'Schwäche führt dazu, dass beim Heben der Rücken die Arbeit übernimmt. Schmerz am Sitzbein ist oft eher der Hamstring-Ansatz.',
+gmed:'Gluteale Tendinopathie bzw. Trochanterschmerz: seitlicher Hüftschmerz, Liegen auf der Seite tut weh, häufig bei Frauen ab 40. Trendelenburg-Hinken, nach innen fallendes Knie beim Laufen.',
+gmin:'Teil des Trochanter-Schmerzsyndroms; Triggerpunkte strahlen bis ins Bein aus („Pseudo-Ischias“).',
+tfl:'Beteiligt am ITB-Syndrom (seitlicher Knieschmerz bei Läufern und Radfahrern). Die Faszienrolle „löst“ den Tractus nicht – Belastungssteuerung und Hüftkraft helfen mehr.',
+ilio:'Leistenschmerz bei Sit-ups, Sprints und Kicks; schnappende Hüfte (Coxa saltans interna). Langes Sitzen kann die Hüftstreckung einschränken.',
+pirif:'Piriformis-Syndrom: Gesäßschmerz mit Ausstrahlung ins Bein, Sitzen verschlimmert. Eine Bandscheibe als Ursache sollte ärztlich ausgeschlossen werden.',
+dext:'Tiefer Gesäßschmerz (Deep-Gluteal-Syndrom), beteiligt bei Hüftimpingement-Beschwerden.',
+add:'Leistenzerrung und Adduktoren-Tendinopathie (Schmerz am Schambein) bei Fußball, Eishockey und Richtungswechseln.',
+sart:'Pes-anserinus-Beschwerden (Schmerz innen unterhalb des Knies, häufig bei Läufern). Bei Jugendlichen Abrissfraktur an der Spina beim Sprint möglich.',
+rfem:'Zerrung oder Riss beim Schuss und Sprint – als zweigelenkiger Muskel besonders gefährdet. Bei Jugendlichen Abrissfraktur am Ursprung möglich.',
+vlat:'Prellung („Pferdekuss“) bei Kontaktsport; zieht die Kniescheibe nach außen.',
+vmed:'Wird nach Knieverletzung oder Gelenkerguss schnell gehemmt und verliert rasch Kraft; beteiligt bei Schmerzen hinter der Kniescheibe.',
+vint:'Starke Prellung („Pferdekuss“) kann eine Myositis ossificans auslösen – in der Akutphase nicht massieren und nicht kräftig dehnen.',
+bfem:'Häufigste Muskelverletzung im Sprint (langer Kopf), mit hoher Rückfallrate. Schmerz am Sitzbein beim Sitzen → proximale Hamstring-Tendinopathie.',
+semi:'Zerrung bei Dehnung mit großer Amplitude (Tanz, Kicks). Proximale Tendinopathie; Pes-anserinus-Beschwerden.',
+popl:'Schmerz außen-hinten am Knie, typisch beim Bergablaufen (Popliteus-Tendinopathie).',
+tib:'Belastungsabhängiger Schmerz vorn am Schienbein. Kommen Taubheit, Kraftverlust oder starke Spannung dazu, an ein Kompartmentsyndrom denken und sofort abklären lassen.',
+fib:'Sehnenreizung hinter dem Außenknöchel. Nach dem Umknicken oft geschwächt → Instabilität.',
+gast:'Wadenzerrung beim Antritt („Tennis Leg“, meist am medialen Kopf, typisch ab 40). Wadenkrämpfe.',
+sol:'Eher schleichende Wadenzerrung bei Läufern. Beteiligt an der Achillessehnen-Tendinopathie.',
+tpost:'Funktionsstörung führt zum erworbenen Plattfuß. Beteiligt am Schienbeinkantensyndrom (Schmerz innen am Schienbein).',
+splen:'Nacken- und Hinterkopfschmerz bei vorgeschobener Kopfhaltung; häufig nach Schleudertrauma.',
+scal:'Skalenus-Syndrom (Thoracic outlet): Kribbeln und Taubheit im Arm, besonders bei Überkopfarbeit; Nackenverspannung.',
+lcolli:'Bei Nackenschmerz und nach Schleudertrauma oft schwach angesteuert – dann übernimmt der Sternocleidomastoideus.',
+coraco:'Selten isoliert betroffen; Kompression des N. musculocutaneus nach sehr intensivem Training beschrieben (Taubheit außen am Unterarm).',
+pront:'Pronator-teres-Syndrom: Einengung des N. medianus → Kribbeln an Daumen bis Mittelfinger, ähnlich Karpaltunnelsyndrom, aber auch tagsüber und am Unterarm.',
+supin:'Supinatorlogen-Syndrom: Einengung des tiefen Radialisastes → Schwäche der Fingerstrecker, Schmerz ähnlich Tennisellenbogen.',
+icost:'Zerrung bei Husten, Rudern oder Golf; gürtelförmiger Interkostalschmerz. Brustschmerz immer auch auf Herz und Lunge abklären lassen.',
+levani:'Belastungsinkontinenz (Urinverlust beim Springen oder Heben), besonders nach Geburten – häufig, aber nicht normal; Beckenboden-Physiotherapie hilft. Auch Überspannung kann Schmerzen verursachen.',
+addm:'Zerrung bei Grätschbewegungen; Schmerz am Sitzbein wird manchmal mit den Hamstrings verwechselt.',
+grac:'Pes-anserinus-Beschwerden und Leistenzerrung.',
+pectin:'Leistenschmerz bei Sprints und Richtungswechseln.',
+extdl:'Teil der vorderen Muskelloge: belastungsabhängiger Schmerz vorn am Schienbein mit Taubheit kann ein Kompartmentsyndrom sein.',
+fhl:'Sehnenreizung hinter dem Innenknöchel bei Tänzern und Läufern („Tänzer-Tendinitis“), Schmerz beim Abdruck oder Zehenspitzenstand.'
+};
+M.forEach(m=>{m.s=SN[m.id]||m.l;m.pb=PB[m.id]||''});
+const BY={};M.forEach(m=>{m.fs=m.f.split(' ').map(s=>({k:s.replace('*',''),p:s[0]==='*'}));BY[m.id]=m});
+const REG=[...new Set(M.map(m=>m.r))];
+
+/* ================= Übungen ================= */
+const E=[
+{id:'squat',n:'Kniebeuge (Langhantel)',c:'Beine',mv:'kn-ext hu-ext',ag:'vlat vmed vint gmax',sy:'addm rfem sol',sb:'erec multi rect obl oi ta gmed dext bfem semi',cu:['Füße etwa schulterbreit, Fußspitzen leicht nach außen','Knie zeigen in Richtung Fußspitzen','Ganzer Fuß belastet, Gewicht über dem Mittelfuß','Vor dem Absenken tief einatmen und Rumpf anspannen'],fe:['Knie fallen nach innen (Valgus) – Kontrolle der Hüftabduktoren und Außenrotatoren prüfen','Fersen heben ab – eingeschränkte Dorsalextension im Sprunggelenk','Becken kippt am tiefsten Punkt nach hinten („Butt Wink“) – Tiefe anpassen'],t:'Die Hamstrings ändern in der Kniebeuge ihre Länge kaum, weil Hüfte und Knie gleichzeitig beugen. Für den hinteren Oberschenkel braucht es zusätzliche Übungen.'},
+{id:'split',n:'Bulgarian Split Squat',c:'Beine',mv:'kn-ext hu-ext',ag:'vlat vmed vint gmax',sy:'addm rfem semi bfem',sb:'gmed gmin tfl dext ql obl oi',cu:['Hinterer Fuß auf der Bank','Vorderes Knie über dem Fuß','Leichte Vorlage betont das Gesäß, aufrechter Rumpf den Quadrizeps'],fe:['Knie kippt nach innen','Becken kippt oder dreht zur Seite'],t:'Einbeinige Übungen fordern die seitliche Beckenstabilisation (Gluteus medius und minimus) viel stärker als beidbeinige.'},
+{id:'legext',n:'Beinstrecker (Maschine)',c:'Beine',mv:'kn-ext',ag:'vlat vmed vint rfem',sy:'',sb:'flex',cu:['Kniegelenk auf Höhe der Maschinenachse','Oben kurz halten, langsam absenken'],fe:['Schwung aus der Hüfte','Gesäß hebt vom Sitz ab'],t:'Offene Kette – die einzige Standardübung, die den Rectus femoris gezielt in Kniestreckung belastet. Eine zurückgelehnte Lehne verlängert ihn an der Hüfte.'},
+{id:'legcurl',n:'Beinbeuger sitzend',c:'Beine',mv:'kn-flex',ag:'semi bfem',sy:'gast sart grac popl',sb:'',cu:['Kniegelenk auf Höhe der Maschinenachse','Oberkörper leicht nach vorn lehnen = mehr Dehnung der Hamstrings'],fe:['Gewicht schnellt hoch, exzentrische Phase wird verschenkt'],t:'Im Sitzen sind die Hamstrings an der Hüfte gedehnt. Eine Studie (Maeo et al., 2021) fand damit mehr Muskelzuwachs als im Liegen.'},
+{id:'nordic',n:'Nordic Hamstring Curl',c:'Beine',mv:'kn-flex',ag:'semi bfem',sy:'gast popl',sb:'gmax erec rect ta',cu:['Fersen fixiert, Körper vom Knie bis zum Kopf gestreckt','So langsam wie möglich nach vorn sinken (exzentrisch)','Mit den Händen abfangen und zurückdrücken'],fe:['Hüfte knickt ein – die Last wandert weg von den Hamstrings'],t:'Programme mit Nordic Curls senkten in Studien die Häufigkeit von Hamstring-Verletzungen etwa um die Hälfte.'},
+{id:'dl',n:'Kreuzheben (konventionell)',c:'Hüfte & Gesäß',mv:'hu-ext kn-ext',ag:'gmax addm semi bfem',sy:'vlat vmed vint sol',sb:'erec multi ql lat trap rhomb flex ta rect obl oi levani',cu:['Stange über dem Mittelfuß, Schienbeine nah','Lat anspannen („Achseln zusammendrücken“), Stange bleibt am Körper','Vom Boden wegdrücken, Hüfte und Schultern steigen gleich schnell','Oben Hüfte strecken, nicht nach hinten lehnen'],fe:['Hüfte schießt zuerst hoch – die Last wandert auf den Rücken','Stange entfernt sich vom Körper → längerer Lastarm für die Lendenwirbelsäule','Rundrücken unter Last'],t:'Der Rückenstrecker arbeitet fast nur isometrisch: Er hält die Wirbelsäule, die Hüftstrecker bewegen die Last.'},
+{id:'rdl',n:'Rumänisches Kreuzheben',c:'Hüfte & Gesäß',mv:'hu-ext',ag:'semi bfem gmax',sy:'addm',sb:'erec multi lat trap flex ta rect',cu:['Knie leicht gebeugt und fixiert','Hüfte nach hinten schieben, Stange am Oberschenkel entlang','Bis zur deutlichen Spannung hinten absenken, Rücken neutral'],fe:['Knie beugen zu stark – wird zur Kniebeuge','Rundrücken statt Hüftbeugung'],t:'Belastet die Hamstrings in verlängerter Position an der Hüfte – ergänzt Beinbeuger-Curls ideal.'},
+{id:'thrust',n:'Hip Thrust',c:'Hüfte & Gesäß',mv:'hu-ext',ag:'gmax',sy:'semi bfem addm gmed',sb:'rect obl ta vlat vmed vint',cu:['Schulterblätter an der Bank, Stange in der Hüftbeuge','Oben Schienbeine senkrecht','Kinn zur Brust, Rippen unten – Bewegung aus der Hüfte','Oben 1 s halten'],fe:['Hohlkreuz statt voller Hüftstreckung','Füße zu weit weg → mehr Hamstrings, zu nah → mehr Quadrizeps'],t:'Das größte Moment entsteht bei gestreckter Hüfte, wo der Gluteus maximus kurz ist – gutes Gegenstück zur Kniebeuge.'},
+{id:'abd',n:'Seitliches Beinheben',c:'Hüfte & Gesäß',mv:'hu-abd',ag:'gmed gmin',sy:'tfl pirif',sb:'ql obl',cu:['Seitlage, Becken senkrecht','Bein leicht nach hinten, Fußspitze neutral','Langsam absenken'],fe:['Becken kippt nach hinten → TFL und Hüftbeuger übernehmen'],t:'Clamshells und Band-Seitschritte sind gute Varianten.'},
+{id:'copen',n:'Copenhagen Plank',c:'Hüfte & Gesäß',mv:'hu-add ru-lat',ag:'add grac pectin',sy:'addm obl oi ql',sb:'gmed gmin',cu:['Seitstütz, oberes Bein auf der Bank (Knie = leichter, Fuß = schwerer)','Unteres Bein anheben, Körper in einer Linie'],fe:['Hüfte sinkt ab'],t:'Programme mit Copenhagen-Übungen senkten im Fußball die Häufigkeit von Leistenproblemen.'},
+{id:'calf',n:'Wadenheben stehend',c:'Waden',mv:'fu-pfl',ag:'gast sol',sy:'tpost fib fhl',sb:'',cu:['Knie gestreckt','Unten tief dehnen, oben 1 s halten','Druck über den Großzehenballen'],fe:['Federn ohne Pause – die Achillessehne übernimmt die Arbeit'],t:'Gestrecktes Knie: der Gastrocnemius ist voll wirksam.'},
+{id:'calfsit',n:'Wadenheben sitzend',c:'Waden',mv:'fu-pfl',ag:'sol',sy:'gast tpost fib',sb:'',cu:['Knie 90° gebeugt, Polster auf dem Oberschenkel','Langsam und mit voller Bewegung'],fe:['Zu kleine Bewegung'],t:'Bei gebeugtem Knie ist der Gastrocnemius aktiv insuffizient – der Soleus leistet den Großteil.'},
+{id:'bench',n:'Bankdrücken',c:'Brust',mv:'sh-add sh-flex el-ext',ag:'pect tri',sy:'delt coraco',sb:'rhomb trap subsc infra supra tminor bic lat',cu:['Schulterblätter zurück und unten, Füße fest','Stange zur unteren Brust, Ellenbogen ca. 45–70° vom Körper','Unterarme senkrecht unter der Stange'],fe:['Ellenbogen 90° abgespreizt – mehr Stress für die vordere Schulter','Schultern rollen oben nach vorn'],t:'Enger Griff verschiebt Arbeit zum Trizeps, Schrägbank zum klavikulären Brustanteil und vorderen Deltoideus.'},
+{id:'push',n:'Liegestütz',c:'Brust',mv:'sh-flex sh-add el-ext sc-prot',ag:'pect tri',sy:'delt serr',sb:'rect ta obl oi gmax rfem',cu:['Körper bildet eine Linie, Gesäß und Bauch fest','Hände unter den Schultern, Ellenbogen ca. 45° vom Körper','Oben Schulterblätter auseinanderschieben (Plus)'],fe:['Hüfte hängt durch','Kopf nach vorn gestreckt'],t:'Geschlossene Kette: Das Schulterblatt bewegt sich frei, deshalb arbeitet der Serratus anterior mehr als beim Bankdrücken.'},
+{id:'dips',n:'Dips (Barren)',c:'Brust',mv:'sh-flex el-ext sc-depr',ag:'pect tri',sy:'delt pmin',sb:'rhomb trap lat rect',cu:['Schultern weg von den Ohren','Vorlage betont die Brust, aufrecht den Trizeps','Nur so tief, wie die Schulter schmerzfrei mitgeht'],fe:['Schultern rollen nach vorn und oben'],t:'Die tiefe Position belastet die vordere Schulterkapsel stark – nicht für jeden geeignet.'},
+{id:'pull',n:'Klimmzug',c:'Rücken',mv:'sh-add sh-ext el-flex sc-depr',ag:'lat',sy:'teres bic brach brrad rhomb trap pmin',sb:'rect obl flex infra tminor',cu:['Aus dem Hang zuerst die Schultern nach unten ziehen','Ellenbogen Richtung Hüfte führen','Brust zur Stange, Rumpf fest'],fe:['Kippen und Schwingen','Halbe Wiederholungen ohne volle Streckung'],t:'Untergriff (Chin-up) erhöht den Bizepsanteil, weil der Bizeps zusätzlich supiniert.'},
+{id:'latpull',n:'Latzug',c:'Rücken',mv:'sh-add el-flex sc-depr',ag:'lat',sy:'teres bic brach brrad rhomb trap',sb:'rect flex',cu:['Oberschenkel fixiert, Oberkörper leicht zurück','Zur oberen Brust ziehen, Ellenbogen nach unten'],fe:['Zu viel Rücklage – wird zum Rudern','Zug hinter den Nacken (unnötiger Stress für die Schulter)'],t:'Gute Vorstufe zum Klimmzug, weil das Gewicht frei wählbar ist.'},
+{id:'row',n:'Rudern am Kabel',c:'Rücken',mv:'sh-ext sc-retr el-flex',ag:'lat rhomb trap',sy:'delt teres infra tminor bic brach brrad',sb:'erec multi rect flex',cu:['Aufrecht sitzen, Brust raus','Schulterblätter zusammen, Ellenbogen nah am Körper','Langsam nach vorn lassen'],fe:['Schwung durch den Oberkörper','Schultern zu den Ohren'],t:'Ellenbogen eng: mehr Latissimus. Ellenbogen weit (ca. 70–90°): mehr hinterer Deltoideus und mittlerer Trapezius.'},
+{id:'ohp',n:'Schulterdrücken stehend',c:'Schultern',mv:'sh-flex sh-abd el-ext sc-lat',ag:'delt tri',sy:'trap serr pect supra',sb:'rect obl oi ta erec gmax infra subsc',cu:['Gesäß und Bauch fest, kein Hohlkreuz','Stange nah am Gesicht vorbei, oben Kopf „durchs Fenster“','Oben Schultern aktiv nach oben'],fe:['Ausweichen ins Hohlkreuz','Ellenbogen weit hinter der Stange'],t:'Das Schulterblatt muss frei aufwärts rotieren (Trapezius, Serratus) – also nicht wie beim Bankdrücken fixieren.'},
+{id:'lateral',n:'Seitheben',c:'Schultern',mv:'sh-abd',ag:'delt',sy:'supra trap',sb:'serr rect',cu:['Leichte Vorlage, Arme leicht gebeugt','Bis etwa Schulterhöhe heben, Ellenbogen führt','Kontrolliert absenken'],fe:['Schwung aus dem Rumpf','Schultern zum Ohr – der Trapezius übernimmt'],t:'Mit Kurzhanteln ist die schwerste Stelle oben (Arm waagerecht); das Kabel verteilt den Widerstand gleichmäßiger.'},
+{id:'face',n:'Face Pull',c:'Schultern',mv:'sh-ext sh-ar sc-retr',ag:'delt infra tminor trap rhomb',sy:'',sb:'rect erec',cu:['Seil auf Gesichtshöhe','Zum Gesicht ziehen und die Hände nach außen drehen','Ellenbogen auf Schulterhöhe'],fe:['Zu schwer – Oberkörper lehnt zurück'],t:'Außenrotation plus Retraktion: guter Ausgleich zu viel Drücktraining.'},
+{id:'curl',n:'Bizepscurl (Kurzhantel)',c:'Arme',mv:'el-flex ua-sup',ag:'bic brach',sy:'brrad flex supin',sb:'delt trap rect',cu:['Ellenbogen am Körper','Beim Heben Handfläche nach oben drehen','Langsam absenken'],fe:['Ellenbogen wandern nach vorn','Schwung aus dem Rücken'],t:'Hammer-Curl (Daumen oben) verschiebt die Arbeit zu Brachioradialis und Brachialis.'},
+{id:'pushdown',n:'Trizepsdrücken am Kabel',c:'Arme',mv:'el-ext',ag:'tri',sy:'',sb:'lat rect flex',cu:['Ellenbogen am Körper fixiert','Unten voll strecken'],fe:['Ellenbogen wandern nach vorn','Oberkörper drückt mit'],t:'Überkopf-Varianten dehnen den langen Kopf – Studien zeigen dort mehr Muskelzuwachs.'},
+{id:'plank',n:'Unterarmstütz (Plank)',c:'Rumpf',mv:'ru-stab',ag:'rect ta obl oi',sy:'serr delt pect',sb:'gmax rfem multi',cu:['Ellenbogen unter den Schultern','Gesäß anspannen, Becken leicht aufrichten, Rippen nach unten','Ruhig weiteratmen'],fe:['Hüfte hängt durch','Gesäß zu hoch'],t:'Isometrisch: lieber 3 × 20–30 s mit maximaler Spannung als minutenlang halten.'},
+{id:'side',n:'Seitstütz',c:'Rumpf',mv:'ru-lat ru-stab hu-abd',ag:'obl oi ql',sy:'gmed gmin ta',sb:'delt serr rect',cu:['Ellenbogen unter der Schulter','Körper in einer Linie, Hüfte hoch'],fe:['Hüfte sinkt ab','Oberkörper dreht nach vorn'],t:'Trainiert die seitliche Kette inklusive Quadratus lumborum und Gluteus medius – wichtig für alle Einbeinbelastungen.'},
+{id:'pallof',n:'Pallof Press',c:'Rumpf',mv:'ru-rot ru-stab',ag:'obl oi ta',sy:'rect multi ql',sb:'gmed gmax serr',cu:['Seitlich zum Kabel stehen','Griff vor der Brust nach vorn drücken, ohne dass der Rumpf mitdreht','2–3 s halten'],fe:['Rumpf dreht zum Kabel'],t:'Anti-Rotation: Die schrägen Bauchmuskeln bremsen die Drehung – so arbeiten sie im Sport meistens.'},
+{id:'legraise',n:'Hängendes Beinheben',c:'Rumpf',mv:'hu-flex ru-flex',ag:'ilio rect',sy:'rfem tfl sart pectin obl oi',sb:'lat flex',cu:['Erst das Becken einrollen, dann die Beine heben','Ohne Schwung'],fe:['Beine heben ohne Beckenkippung – dann arbeiten fast nur die Hüftbeuger'],t:'Der gerade Bauchmuskel arbeitet erst richtig, wenn das Becken nach hinten kippt (Knie Richtung Brust).'},
+{id:'deadbug',n:'Dead Bug',c:'Rumpf',mv:'ru-stab',ag:'ta rect obl oi',sy:'ilio',sb:'dia levani',cu:['Rückenlage, Lendenwirbelsäule bleibt am Boden','Gegengleich Arm und Bein langsam strecken','Beim Strecken ausatmen'],fe:['Lendenwirbelsäule hebt vom Boden ab'],t:'Anti-Extension bei sehr geringer Belastung – gut für Einsteiger und Reha.'},
+{id:'birddog',n:'Bird Dog',c:'Rumpf',mv:'hu-ext sh-flex ru-stab',ag:'multi erec gmax',sy:'delt trap',sb:'obl oi ta gmed',cu:['Vierfüßlerstand, Rücken neutral','Gegengleich Arm und Bein strecken, Becken bleibt waagerecht'],fe:['Becken kippt zur Seite','Hohlkreuz'],t:'Aktiviert die Rückenmuskulatur bei geringer Druckbelastung der Wirbelsäule.'},
+{id:'farmer',n:'Farmer’s Walk',c:'Ganzkörper',mv:'ru-stab fi-flex',ag:'flex trap',sy:'ql obl oi levsc',sb:'erec multi rect gmed delt',cu:['Aufrecht, Schultern unten-hinten','Kurze, kontrollierte Schritte'],fe:['Oberkörper schwankt'],t:'Einseitig (Suitcase Carry) wird er zur Anti-Seitneigungsübung für den Quadratus lumborum.'}
+];
+const EBY={};E.forEach(e=>{['ag','sy','sb'].forEach(k=>e[k]=e[k]?e[k].split(' '):[]);e.mvs=e.mv.split(' ');EBY[e.id]=e});
+const ECAT=[...new Set(E.map(e=>e.c))];
+const roleIn=(e,id)=>e.ag.includes(id)?'ag':e.sy.includes(id)?'sy':e.sb.includes(id)?'sb':'';
+const RL={ag:'Hauptmuskel',sy:'Synergist',sb:'Stabilisator'};
+
+/* ================= Wissen ================= */
+const W=[
+{t:'Ebenen und Achsen',s:'Jede Bewegung läuft in einer Ebene um eine Achse.',h:`<div class="rows">
+<div><b>Sagittalebene · Transversalachse</b>Beugung und Streckung.<br><span class="mini">Kniebeuge, Kreuzheben, Bizepscurl, Ausfallschritt</span></div>
+<div><b>Frontalebene · Sagittalachse</b>Abduktion, Adduktion, Seitneigung.<br><span class="mini">Seitheben, seitlicher Ausfallschritt, Seitstütz, Copenhagen Plank</span></div>
+<div><b>Transversalebene · Longitudinalachse</b>Rotation.<br><span class="mini">Pallof Press, Holzhacker, Würfe, Rumpfdrehung</span></div></div>
+<p><b>Für die Praxis:</b> Die meisten Programme sind stark sagittal. Sport und Alltag verlangen aber Seitwärts- und Drehbewegungen – und vor allem deren Kontrolle. Plane bewusst Übungen in allen drei Ebenen.</p>`},
+{t:'Kontraktionsformen',s:'Konzentrisch, exzentrisch, isometrisch.',h:`<div class="rows">
+<div><b>Konzentrisch – Muskel verkürzt sich</b>Kraft größer als Last. Hochdrücken bei der Kniebeuge.</div>
+<div><b>Exzentrisch – Muskel verlängert sich unter Spannung</b>Er bremst die Last. Absenken bei der Kniebeuge. Hier ist mehr Kraft möglich als konzentrisch; ungewohnte exzentrische Belastung erzeugt den stärksten Muskelkater.</div>
+<div><b>Isometrisch – Länge bleibt gleich</b>Halten. Plank, Rückenstrecker beim Kreuzheben.</div></div>
+<p><b>Für die Praxis:</b> Exzentrisches Training ist wirksam für Kraft, Sehnen und Verletzungsprophylaxe (z. B. Nordic Curls, exzentrisches Wadenheben bei Achillessehnenbeschwerden). Ein kontrolliertes Absenken in 2–3 s ist ein einfacher Hebel.</p>`},
+{t:'Agonist, Antagonist, Synergist',s:'Wer bewegt, wer hilft, wer bremst, wer hält.',h:`<div class="rows">
+<div><b>Agonist (Hauptmuskel)</b>Erzeugt die Bewegung. Beim Bizepscurl: Bizeps, Brachialis.</div>
+<div><b>Synergist</b>Unterstützt den Agonisten. Beim Curl: Brachioradialis.</div>
+<div><b>Stabilisator</b>Fixiert benachbarte Gelenke, meist isometrisch. Beim Curl: Deltoideus, Rotatorenmanschette, Rumpf.</div>
+<div><b>Antagonist (Gegenspieler)</b>Macht die Gegenbewegung und wird gedehnt. Beim Curl: Trizeps.</div></div>
+<p><b>Reziproke Hemmung:</b> Spannt der Agonist an, wird der Antagonist reflektorisch gehemmt. Deshalb fühlt sich eine Dehnung oft leichter an, wenn du den Gegenspieler aktiv anspannst.</p>
+<p>Im Atlas findest du bei jedem Muskel seine Gegenspieler, in der Übungsbibliothek alle drei Rollen farbig auf der Figur.</p>`},
+{t:'Aktive und passive Insuffizienz',s:'Warum zweigelenkige Muskeln nicht überall voll arbeiten können.',h:`<p><b>Aktive Insuffizienz:</b> Ein zweigelenkiger Muskel kann sich nicht weit genug verkürzen, um an beiden Gelenken gleichzeitig volle Kraft zu entwickeln.</p>
+<div class="rows">
+<div><b>Wadenheben sitzend</b>Knie gebeugt → Gastrocnemius schon verkürzt → der Soleus übernimmt.</div>
+<div><b>Beinbeuger bei gestreckter Hüfte</b>Hamstrings sind an der Hüfte verkürzt → schwächer, Krampfneigung.</div>
+<div><b>Rectus femoris</b>Bei stark gebeugter Hüfte ist er kurz und trägt weniger zur Kniestreckung bei.</div></div>
+<p><b>Passive Insuffizienz:</b> Ein zweigelenkiger Gegenspieler ist zu kurz, um beide Gelenke voll freizugeben. Beispiel: Mit gestrecktem Knie kommst du in der Hüfte weniger weit nach vorn – die Hamstrings bremsen.</p>
+<p><b>Für die Praxis:</b> Über die Gelenkstellung steuerst du, welcher Muskel arbeitet – und ob er in Dehnung oder verkürzt belastet wird.</p>`},
+{t:'Länge und Spannung',s:'Wo ein Muskel am stärksten ist und warum Dehnung unter Last zählt.',h:`<p>Ein Muskel entwickelt seine größte Kraft bei mittlerer Länge, wo sich Aktin und Myosin optimal überlappen. Sehr kurz oder sehr lang ist er schwächer.</p>
+<p><b>Für die Praxis:</b> Training unter Last in verlängerter Position (z. B. tiefe Kniebeuge, RDL, Überkopf-Trizeps, Schrägbank-Curl) zeigt in Studien oft ähnliche oder größere Muskelzuwächse als Training im verkürzten Bereich. Volle Bewegungsamplitude ist deshalb meist die gute Standardwahl.</p>`},
+{t:'Hebel und Drehmoment',s:'Warum eine Übung an bestimmten Stellen schwer ist.',h:`<p><b>Drehmoment = Kraft × Hebelarm.</b> Der Hebelarm ist der senkrechte Abstand zwischen Gelenkachse und Kraftlinie (bei freien Gewichten: der Schwerkraft).</p>
+<div class="rows">
+<div><b>Seitheben</b>Am schwersten mit waagerechtem Arm, unten fast ohne Last.</div>
+<div><b>Kurzhantel-Curl</b>Am schwersten bei 90° im Ellenbogen.</div>
+<div><b>Kniebeuge</b>Mehr Rumpfvorlage → mehr Hüftmoment (Gesäß, Adduktoren, Rücken). Aufrechter (Frontkniebeuge) → mehr Kniemoment (Quadrizeps).</div>
+<div><b>Kabel und Maschinen</b>Verändern das Widerstandsprofil – Last ist auch dort, wo die Hantel „leer“ ist.</div></div>`},
+{t:'Offene und geschlossene Kette',s:'Ist das Ende der Kette frei oder fixiert?',h:`<div class="rows">
+<div><b>Offene Kette</b>Hand oder Fuß bewegt sich frei: Beinstrecker, Bizepscurl, Seitheben. Gut zum Isolieren einzelner Muskeln und für gezielte Defizite.</div>
+<div><b>Geschlossene Kette</b>Hand oder Fuß ist fixiert: Kniebeuge, Liegestütz, Klimmzug. Mehrere Gelenke arbeiten zusammen, mehr Co-Kontraktion, näher an Alltags- und Sportbewegungen.</div></div>
+<p>Beides hat seinen Platz – in der Reha oft zuerst offen und dosiert, im Leistungstraining überwiegend geschlossen.</p>`},
+{t:'Schulterblatt und Armheben',s:'Der skapulohumerale Rhythmus.',h:`<p>Beim vollen Armheben (ca. 180°) entfallen etwa zwei Drittel auf das Schultergelenk und ein Drittel auf das Schulterblatt – grob ein Verhältnis von <b>2 : 1</b>.</p>
+<p>Die Aufwärtsrotation des Schulterblatts leisten <b>oberer und unterer Trapezius</b> zusammen mit dem <b>Serratus anterior</b>.</p>
+<p><b>Für die Praxis:</b> Beim Überkopfdrücken muss das Schulterblatt frei mitdrehen. Beim Bankdrücken wird es dagegen bewusst zurück und unten fixiert. Schwacher Serratus oder unterer Trapezius zeigt sich oft beim Armheben über 90°.</p>`},
+{t:'Rumpfstabilität und Bracing',s:'Der Druckzylinder um die Wirbelsäule.',h:`<p>Der Rumpf funktioniert wie ein Zylinder: <b>Zwerchfell</b> oben, <b>Beckenboden</b> unten, <b>Transversus und schräge Bauchmuskeln</b> rundum, <b>Multifidus und Rückenstrecker</b> hinten. Gemeinsam erhöhen sie den intraabdominalen Druck.</p>
+<div class="rows">
+<div><b>Bracing</b>Tief in Bauch und Flanken einatmen, dann 360° anspannen, als ob jemand in den Bauch boxt. Standard für schweres Heben.</div>
+<div><b>Hollowing</b>Bauchnabel einziehen. Eher für Ansteuerung und Wahrnehmung des Transversus, für schwere Lasten weniger stabil.</div></div>
+<p>Kurzes Luftanhalten unter Maximallast (Valsalva) erhöht die Stabilität, aber auch den Blutdruck – bei Herz-Kreislauf-Problemen vermeiden.</p>`}
+];
+const WQ=[
+{q:'In welcher Ebene findet Seitheben statt?',a:'Frontalebene',w:['Sagittalebene','Transversalebene','Diagonalebene'],e:'Ab- und Adduktion laufen in der Frontalebene um die Sagittalachse.'},
+{q:'Welche Kontraktionsform hat der Bizeps beim Absenken der Hantel?',a:'Exzentrisch',w:['Konzentrisch','Isometrisch','Isokinetisch'],e:'Der Muskel verlängert sich unter Spannung und bremst die Last.'},
+{q:'Warum trifft Wadenheben im Sitzen vor allem den Soleus?',a:'Der Gastrocnemius ist bei gebeugtem Knie aktiv insuffizient.',w:['Der Soleus überquert auch das Knie.','Im Sitzen ist die Achillessehne entlastet.','Der Gastrocnemius ist im Sitzen gedehnt.'],e:'Der Gastrocnemius setzt oberhalb des Knies an und ist bei gebeugtem Knie schon verkürzt.'},
+{q:'Wie arbeitet der Rückenstrecker beim korrekten Kreuzheben überwiegend?',a:'Isometrisch',w:['Konzentrisch','Exzentrisch','Gar nicht'],e:'Er hält die Wirbelsäule neutral, die Bewegung kommt aus der Hüfte.'},
+{q:'Welche Übung ist eine offene Kette?',a:'Beinstrecker an der Maschine',w:['Kniebeuge','Liegestütz','Klimmzug'],e:'Beim Beinstrecker bewegt sich der Fuß frei.'},
+{q:'Wo ist Kurzhantel-Seitheben am schwersten?',a:'Mit waagerechtem Arm',w:['Ganz unten','Bei 30° Abduktion','Über dem Kopf'],e:'Dort ist der Hebelarm zwischen Schulter und Hantel am längsten.'},
+{q:'Etwa welches Verhältnis haben Schultergelenk und Schulterblatt beim Armheben?',a:'2 : 1',w:['1 : 1','1 : 2','4 : 1'],e:'Skapulohumeraler Rhythmus: ca. 120° Schultergelenk, 60° Schulterblatt.'},
+{q:'Welche Muskeln drehen das Schulterblatt aufwärts?',a:'Trapezius (oben und unten) und Serratus anterior',w:['Rhomboidei und Levator scapulae','Pectoralis minor und Latissimus','Supraspinatus und Infraspinatus'],e:'Rhomboidei, Levator und Pectoralis minor drehen es dagegen abwärts.'},
+{q:'Was verlagert bei der Kniebeuge die Last stärker auf den Quadrizeps?',a:'Aufrechter Oberkörper (z. B. Frontkniebeuge)',w:['Mehr Rumpfvorlage','Breiterer Griff','Kürzere Bewegung'],e:'Aufrechter Rumpf bringt die Knie weiter nach vorn – mehr Moment am Kniegelenk.'},
+{q:'Was trainiert der Pallof Press in erster Linie?',a:'Anti-Rotation des Rumpfes',w:['Rumpfbeugung','Hüftabduktion','Schulteraußenrotation'],e:'Der Rumpf soll der Drehung durch das Kabel widerstehen.'},
+{q:'Was bedeutet reziproke Hemmung?',a:'Der Antagonist wird gehemmt, wenn der Agonist anspannt.',w:['Der Agonist ermüdet nach vielen Wiederholungen.','Synergisten übernehmen bei Ermüdung.','Ein Muskel kann nicht gleichzeitig dehnen und spannen.'],e:'Ein Rückenmarksreflex, der flüssige Bewegungen ermöglicht.'},
+{q:'Warum kann Beinbeuger im Sitzen mehr Muskelzuwachs bringen als im Liegen?',a:'Die Hamstrings sind an der Hüfte gedehnt.',w:['Im Sitzen arbeitet der Gastrocnemius nicht.','Im Liegen ist die Last geringer.','Im Sitzen arbeitet der Quadrizeps mit.'],e:'Training in verlängerter Position zeigte hier mehr Zuwachs (Maeo et al., 2021).'},
+{q:'Welcher Nerv versorgt das Zwerchfell?',a:'N. phrenicus',w:['N. vagus','Nn. intercostales','N. accessorius'],e:'„C3, 4, 5 keeps the diaphragm alive.“'},
+{q:'Was gilt für exzentrische Kraft im Vergleich zu konzentrischer?',a:'Sie ist höher.',w:['Sie ist niedriger.','Sie ist gleich.','Sie hängt nur von der Sehne ab.'],e:'Beim Bremsen kann ein Muskel mehr Kraft aufbringen als beim Heben.'},
+{q:'Welche Gruppe gehört nicht zur Rotatorenmanschette?',a:'M. teres major',w:['M. supraspinatus','M. teres minor','M. subscapularis'],e:'SITS: Supraspinatus, Infraspinatus, Teres minor, Subscapularis.'}
+];
+
+/* ================= Figur ================= */
+const HALF='M120,60 L108,60 C108,72 106,78 102,82 C92,86 78,86 68,92 C58,98 56,110 56,122 C54,140 50,160 48,185 C44,205 38,235 36,268 C34,280 32,292 34,306 C36,314 44,314 46,306 C48,296 50,288 54,276 C58,250 64,222 68,196 C72,175 74,155 78,138 C84,150 86,175 86,200 C86,220 84,240 82,262 C78,290 78,320 80,350 C82,380 82,395 84,410 C82,440 84,465 88,488 C84,500 82,508 86,512 L106,512 C108,500 106,492 106,486 C108,460 110,430 108,405 C110,380 114,340 116,300 C118,290 119,285 120,282 Z';
+const DELT='M72,90 C62,94 56,106 56,122 C56,134 58,144 62,150 C68,140 74,126 78,112 C80,102 78,94 72,90 Z';
+const S={
+f:[['scm','M107,57 L111,57 L119,86 L114,88 Z'],['pect','M119,92 L84,94 C78,104 76,118 78,132 C86,144 100,150 119,150 Z'],['serr','M86,150 C92,152 98,154 102,156 L100,161 C94,162 90,165 87,171 Z'],['obl','M104,160 C96,158 90,166 87,178 C86,205 86,230 84,252 C94,258 102,260 108,262 C105,225 104,190 104,160 Z'],['rect','M106,154 L119,154 L119,264 L110,264 C107,230 105,190 106,154 Z'],['delt',DELT],['brach','M56,165 C53,175 51,185 51,196 L60,196 C59,186 59,176 60,165 Z'],['bic','M64,140 C60,156 60,176 63,192 C67,197 71,195 72,190 C74,172 76,154 76,140 Z'],['brrad','M47,196 C43,215 39,240 38,262 L44,262 C46,240 50,218 56,198 Z'],['flex','M57,198 C52,220 47,242 45,264 L54,266 C57,246 62,224 67,200 Z'],['add','M107,280 C112,284 116,294 116,304 C113,320 108,334 104,342 C104,320 104,300 107,280 Z'],['ilio','M99,268 L110,272 L106,292 L101,288 Z'],['vlat','M84,298 C80,325 81,360 87,396 L93,393 C91,355 90,322 91,296 Z'],['rfem','M94,280 C92,312 92,350 95,392 L103,390 C104,350 104,312 101,278 Z'],['vmed','M104,338 C110,350 112,372 108,397 L99,397 C101,380 102,360 104,338 Z'],['tfl','M84,262 L91,262 C89,275 87,286 85,296 C82,286 82,272 84,262 Z'],['sart','M88,262 L94,262 C102,300 110,350 111,398 L106,400 C103,350 96,300 88,262 Z'],['grac','M115,296 L117,300 C114,340 111,380 109,406 L107,404 C109,370 112,330 115,296 Z'],['pectin','M108,274 L116,282 L112,292 L106,284 Z'],['fib','M83,414 C81,434 82,456 85,474 L87,474 C86,455 85.5,433 86,416 Z'],['extdl','M86.5,420 L89.5,418 C88,440 89,462 92,484 L89,484 C87,462 86,440 86.5,420 Z'],['tib','M90,416 C88,440 90,464 94,484 L98,484 C97,460 97,440 97,416 Z'],['gast','M100,418 C106,428 108,440 106,456 C103,446 101,432 100,418 Z']],
+b:[['erec','M108,180 L119,180 L119,262 L106,262 C106,240 108,210 108,180 Z'],['lat','M106,152 C108,190 106,228 104,252 C96,250 90,240 87,218 C85,190 82,160 78,138 C88,142 98,147 106,152 Z'],['teres','M82,130 C90,134 98,134 104,132 L100,140 C92,142 84,140 80,136 Z'],['infra','M84,104 C80,112 80,122 84,128 C92,130 100,128 104,128 C100,118 94,110 84,104 Z'],['trap','M119,50 L112,62 C104,78 88,84 72,92 C84,100 96,118 108,150 L119,182 Z'],['delt',DELT],['tri','M58,140 C52,158 51,176 52,192 L68,194 C72,176 76,156 76,138 C70,142 64,142 58,140 Z'],['ext','M46,198 C42,220 38,244 37,264 L54,266 C57,246 62,224 67,200 Z'],['gmed','M83,250 C88,244 100,242 112,248 L108,258 C98,256 90,258 82,264 Z'],['gmax','M82,266 C78,284 80,300 88,312 C98,318 108,316 114,310 C116,300 118,290 119,282 L119,262 C106,256 92,258 82,266 Z'],['bfem','M82,318 C81,345 84,372 90,398 L97,398 C95,370 95,344 97,316 Z'],['semi','M99,316 C99,344 100,370 102,398 L109,396 C111,370 113,342 113,312 Z'],['addm','M113.5,314 C116,330 115,350 111,374 L110,372 C112,350 113,330 112.5,316 Z'],['gast','M86,408 C82,424 83,444 89,458 C94,462 97,452 97,440 L97,408 Z M99,408 L99,440 C99,454 104,462 108,454 C112,438 110,420 107,408 Z'],['sol','M87,454 C88,466 90,476 93,484 L104,484 C106,474 108,464 109,452 C104,466 96,466 88,457 Z']],
+fd:[['scal','M104,62 L108,62 L104,90 L98,88 Z'],['scm','M107,57 L111,57 L119,86 L114,88 Z'],['lcolli','M116,62 L119,62 L119,88 L116.5,88 Z'],['icost','M107,100 L119,100 L119,103.5 L107,103.5 Z M107,110 L119,110 L119,113.5 L107,113.5 Z M107,120 L119,120 L119,123.5 L107,123.5 Z M107,130 L119,130 L119,133.5 L107,133.5 Z'],['pmin','M80,100 L85,97 L105,118 L105,138 L98,138 Z'],['subsc','M76,108 C82,112 86,120 86,130 L79,134 C76,126 75,116 76,108 Z'],['coraco','M79,104 L83,107 L74,152 L70,150 Z'],['serr','M83,138 C88,150 91,162 92,176 L86,178 C86,164 85,150 81,140 Z'],['dia','M92,166 C98,150 108,144 119,143 L119,151 C109,152 101,158 96,170 Z'],['ta','M93,180 L119,180 L119,264 C110,262 102,260 97,258 C94,235 93,205 93,180 Z'],['oi','M87,180 L92,180 C92,205 93,235 96,258 L85,254 C86,230 87,205 87,180 Z'],['ilio','M110,200 L117,200 L116,250 C114,270 110,290 106,304 L101,300 C104,280 107,262 109,246 Z M88,236 C96,238 104,246 108,258 L104,294 C98,278 92,258 88,236 Z'],['brach','M57,148 C53,165 51,182 51,196 L68,196 C70,180 73,165 74,148 C68,152 62,152 57,148 Z'],['flex','M57,198 C52,220 47,242 45,264 L54,266 C57,246 62,224 67,200 Z'],['pront','M63,198 L68,202 L52,237 L47,235 Z'],['levani','M107,274 C111,278 115,280 119,280 L119,285 C114,285 109,282 106,278 Z'],['add','M106,284 C114,290 117,300 116,312 C112,330 108,345 104,356 C103,330 103,305 106,284 Z'],['vlat','M84,298 C80,325 81,360 87,396 L93,393 C91,355 90,322 91,296 Z'],['vint','M93,300 C91,330 92,360 95,390 L102,390 C103,360 103,330 102,306 Z'],['vmed','M104,358 C109,366 111,380 108,397 L100,397 C101,384 102,370 104,358 Z'],['fib','M83,414 C81,434 82,456 85,474 L87,474 C86,455 85.5,433 86,416 Z'],['extdl','M86.5,420 L89.5,418 C88,440 89,462 92,484 L89,484 C87,462 86,440 86.5,420 Z'],['tib','M90,416 C88,440 90,464 94,484 L98,484 C97,460 97,440 97,416 Z']],
+bd:[['splen','M112,50 L119,58 L119,88 L115,86 Z'],['levsc','M108,62 L113,62 L104,100 L98,98 Z'],['supra','M106,97 C96,95 86,95 77,98 L79,104 C88,104 98,104 106,104 Z'],['rhomb','M119,88 L119,142 L106,136 L105,100 Z'],['infra','M86,108 C80,112 80,120 82,124 C90,126 98,125 104,124 C100,116 94,110 86,108 Z'],['tminor','M80,125 C88,127 96,127 103,126 L101,131 C93,132 86,132 79,130 Z'],['teres','M80,132 C88,134 96,134 101,133 L98,141 C90,142 84,140 79,137 Z'],['ql','M97,205 L111,205 L111,250 L93,253 C94,235 95,218 97,205 Z'],['multi','M113,176 L119,176 L119,262 L112,262 Z'],['gmed','M83,246 C90,238 104,238 115,248 L111,272 C100,268 90,270 82,276 Z'],['gmin','M88,256 C95,251 104,251 110,257 L107,265 C99,263 93,264 88,268 Z'],['pirif','M117,272 L118,280 L88,288 L87,282 Z'],['dext','M117,286 L117,300 L89,300 L88,293 Z'],['bfem','M82,318 C81,345 84,372 90,398 L97,398 C95,370 95,344 97,316 Z'],['addm','M99,316 C99,344 100,370 102,396 L109,394 C111,370 113,342 113,312 Z'],['supin','M50,200 L58,200 L50,226 L45,224 Z'],['popl','M89,402 L106,397 L104,408 L92,413 Z'],['sol','M88,418 C84,440 86,462 92,482 L104,482 C108,462 110,440 106,418 C100,424 94,424 88,418 Z'],['tpost','M95,428 L101,428 L100,474 L96,474 Z'],['fhl','M102,432 L106,430 L104,476 L101,476 Z']]
+};
+const WHERE={};Object.entries(S).forEach(([k,a])=>a.forEach(([id])=>{(WHERE[id]=WHERE[id]||[]).includes(k)||WHERE[id].push(k)}));
+const MIR='matrix(-1 0 0 1 240 0)';
+/* Knochen (tiefe Schicht) */
+const BF=[100,110,120,130,140,150].map(y=>`<path class="rib" d="M118,${y} C104,${y+2} 92,${y+8} 85,${y+19}"/>`).join('')
+ +'<path class="bn" d="M82,90 C96,87 108,90 119,88 L119,92 C108,94 96,91 82,94 Z"/><path class="bn" d="M84,248 C86,236 100,234 110,244 C112,256 112,266 118,276 L119,282 C108,282 96,276 90,268 C86,262 84,256 84,248 Z"/><path class="bn" d="M92,282 L98,284 L102,398 L95,398 Z"/><path class="bn" d="M98,414 L103,414 L101,486 L97,486 Z"/><path class="bn" d="M60,118 L66,118 L60,196 L54,196 Z"/>';
+const BFC='<rect class="bn" x="116" y="92" width="8" height="56" rx="3"/>';
+const BB=[140,152,164,176,188].map(y=>`<path class="rib" d="M118,${y} C106,${y} 94,${y+4} 87,${y+14}"/>`).join('')
+ +'<path class="bn" d="M106,94 L77,97 C79,110 84,126 96,144 L106,140 Z"/><path class="rib" d="M106,104 L76,99"/><path class="bn" d="M84,244 C90,236 104,236 114,244 L119,262 L119,284 C110,282 100,276 92,270 C86,262 84,254 84,244 Z"/><path class="bn" d="M92,282 L98,284 L102,398 L95,398 Z"/><path class="bn" d="M60,118 L66,118 L60,196 L54,196 Z"/>';
+const BBC=Array.from({length:26},(_,i)=>`<rect class="bn" x="116.5" y="${62+i*7.7}" width="7" height="6" rx="2"/>`).join('');
+const figSVG=k=>{
+ const front=k[0]==='f';
+ const ov=front?'<path class="ln" d="M84,92 C96,89 108,92 119,90"/><ellipse class="bone" cx="98" cy="404" rx="6" ry="7"/>'+(k==='f'?'<path class="ln" d="M106,182 L119,180 M105,206 L119,205 M107,232 L119,232"/>':'')
+  :'<path class="ln" d="M120,62 L120,182"/>';
+ const sil=t=>`<path class="sil" d="${HALF}"${t?` transform="${t}"`:''}/>`;
+ const bones=k==='fd'?BF:k==='bd'?BB:'',bc=k==='fd'?BFC:k==='bd'?BBC:'';
+ const mus=t=>S[k].map(([id,d])=>`<path class="m" data-m="${id}" d="${d}"${t?` transform="${t}"`:` tabindex="0" role="button" aria-label="${BY[id].s}"`}/>`).join('');
+ return sil('')+sil(MIR)+'<rect class="sil" x="118" y="60" width="4" height="224"/><ellipse class="sil" cx="120" cy="36" rx="20" ry="25"/>'
+  +`<g>${bones}</g><g transform="${MIR}">${bones}</g>${bc}`+mus('')+mus(MIR)+`<g>${ov}</g><g transform="${MIR}">${ov}</g>`;
+};
+
+/* ================= Zustand ================= */
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VIEWS=['atlas','uebungen','bewegungen','wissen','quiz'];
+let st={sel:'supra',mov:'el-flex',ex:'squat',qt:'mix',right:0,n:0,streak:0,side:'f',deep:false,box:{},best:{},dt:'info'};
+let zoomLater=null,query='',lastV='',resetArm=false;
+const view=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'atlas';
+const save=()=>{try{localStorage.setItem('muskelatlas',JSON.stringify(st))}catch(e){}};
+const setKey=()=>st.side+(st.deep?'d':'');
+const fig=$('fig'),stage=$('stage');
+let paths=[],drawn='';
+
+/* --- Zoom --- */
+const Z={z:1,cx:120,cy:261};
+const base=()=>{const w=fig.clientWidth||300,h=fig.clientHeight||400,a=w/h;const h0=Math.max(520,196/a);return{w0:h0*a,h0,cw:w}};
+const applyVB=()=>{const{w0,h0}=base();Z.z=Math.min(6,Math.max(1,Z.z));const w=w0/Z.z,h=h0/Z.z;
+ Z.cx=Math.min(214,Math.max(26,Z.cx));Z.cy=Math.min(518,Math.max(4,Z.cy));
+ if(Z.z===1){Z.cx=120;Z.cy=261}
+ fig.setAttribute('viewBox',`${(Z.cx-w/2).toFixed(1)} ${(Z.cy-h/2).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`)};
+const zoomTo=id=>{const p=paths.find(x=>x.dataset.m===id);if(!p)return;const b=p.getBBox(),{w0,h0}=base();
+ Z.z=Math.min(4,Math.max(1.6,Math.min(w0/(b.width*2.6+40),h0/(b.height*2.6+40))));Z.cx=b.x+b.width/2;Z.cy=b.y+b.height/2;applyVB()};
+const zoomIds=ids=>{const ps=paths.filter(x=>ids.includes(x.dataset.m)&&!x.getAttribute('transform'));if(!ps.length)return;
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;ps.forEach(p=>{const b=p.getBBox();x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)});
+ x0=Math.min(x0,240-x1);x1=240-x0;const{w0,h0}=base();
+ Z.z=Math.min(2.4,Math.max(1,Math.min(w0/((x1-x0)*1.25+30),h0/((y1-y0)*1.25+30))));Z.cx=120;Z.cy=(y0+y1)/2;applyVB()};
+const stageRO=new ResizeObserver(applyVB);stageRO.observe(fig);
+
+/* --- Hervorhebung --- */
+function marks(){
+ const v=view(),out={};
+ if(v==='atlas'){out[st.sel]='sel'}
+ if(v==='uebungen'){const e=EBY[st.ex];e.sb.forEach(i=>out[i]='stb');e.sy.forEach(i=>out[i]='hlp');e.ag.forEach(i=>out[i]='pri')}
+ if(v==='bewegungen'){M.forEach(m=>{const f=m.fs.find(f=>f.k===st.mov);if(f)out[m.id]=f.p?'pri':'hlp'})}
+ const c=v==='quiz'?cur():null;if(c){if(c.hl&&!c.done)out[c.hl]='q';if(c.done&&c.m)out[c.m]='ok';if(c.done&&c.find&&!c.ok&&c.pick)out[c.pick]='bad'}
+ return out;
+}
+const bestSet=ids=>{const cur=setKey(),order=[cur,'f','b','fd','bd'];let best=cur,bn=-99;
+ order.forEach(k=>{const c=ids.filter(i=>(WHERE[i]||[]).includes(k)).length;if(!c)return;const n=c-(k.length>1?1.1:0)-(k===cur?0:.1);if(n>bn){bn=n;best=k}});return best};
+const goSet=k=>{st.side=k[0];st.deep=k.length>1};
+function drawFig(){
+ const k=setKey();
+ if(drawn!==k){fig.innerHTML=figSVG(k);paths=[...fig.querySelectorAll('.m')];drawn=k}
+ const mk=marks(),v=view();
+ fig.classList.toggle('dim',v==='uebungen'||v==='bewegungen'||(v==='quiz'&&cur()&&(cur().hl||(cur().done&&cur().m))));
+ paths.forEach(p=>{const c=mk[p.dataset.m]||'';['sel','pri','hlp','stb','q','ok','bad'].forEach(x=>p.classList.toggle(x,x===c))});
+ $('v-f').classList.toggle('on',st.side==='f');$('v-b').classList.toggle('on',st.side==='b');
+ $('l-0').classList.toggle('on',!st.deep);$('l-1').classList.toggle('on',st.deep);
+ const count=(v==='uebungen'||v==='bewegungen'),ids=Object.keys(mk).filter(i=>mk[i]==='pri');
+ const n=key=>ids.filter(i=>(WHERE[i]||[]).includes(key)).length;
+ const b=(el,txt,num)=>{el.innerHTML=esc(txt)+(count&&num?`<em>${num}</em>`:'')};
+ b($('v-f'),'Vorne',n('f'+(st.deep?'d':'')));b($('v-b'),'Hinten',n('b'+(st.deep?'d':'')));
+ b($('l-0'),'Oberfläche',n(st.side));b($('l-1'),'Tiefe',n(st.side+'d'));
+ const cap=v==='atlas'&&BY[st.sel]&&!(WHERE[st.sel]||[]).includes(k)?BY[st.sel].s+' liegt in einer anderen Ansicht':'';
+ $('cap').textContent=cap;
+ const mo=$('more');mo.hidden=!(v==='atlas'&&BY[st.sel]&&!query.trim());if(!mo.hidden)mo.textContent=BY[st.sel].s+' – Funktion & Infos ↓';
+ applyVB();
+}
+
+/* ================= Atlas ================= */
+const joints=m=>[...new Set(m.fs.map(f=>JOINT[MV[f.k][0]]).filter(Boolean))];
+const antag=m=>{const r=[];m.fs.filter(f=>f.p&&OPP[f.k]).forEach(f=>{const xs=M.filter(x=>x.id!==m.id&&x.fs.some(g=>g.p&&g.k===OPP[f.k]));if(xs.length)r.push({k:f.k,xs})});return r};
+const dots=id=>{const b=st.box[id]||0;return `<span class="dots" title="Lernstand ${b} von 5">${[1,2,3,4,5].map(i=>`<i class="${i<=b?'f':''}"></i>`).join('')}</span>`};
+function detail(){
+ const m=BY[st.sel];
+ if(!m||query.trim()){$('detail').innerHTML='';return}
+ const j=joints(m),an=antag(m);
+ const exs=E.map(e=>({e,r:roleIn(e,m.id)})).filter(x=>x.r).sort((a,b)=>'ag sy sb'.indexOf(a.r)-'ag sy sb'.indexOf(b.r));
+ const T=[['info','Überblick'],['dehn','Dehnen'],['train','Trainieren'],['prob','Probleme']];
+ let body='';
+ if(st.dt==='info')body=`<div class="path"><div><div class="dot"></div><div class="bar"></div></div><div><b>Ursprung</b>${esc(m.o)}</div>
+ <div><div class="dot end"></div></div><div style="margin-top:6px"><b>Ansatz</b>${esc(m.a)}</div></div>
+ <div class="kv"><b>Innervation</b>${esc(m.i)}</div>
+ <h3>Funktion</h3>
+ <div class="chips">${m.fs.map(f=>`<button class="chip${f.p?' p':''}" data-mov="${f.k}">${esc(lab(f.k))}</button>`).join('')}</div>
+ <p class="muted" style="margin:8px 0 0">Blau = Hauptfunktion. Antippen zeigt alle Muskeln dieser Bewegung.</p>
+ ${an.length?`<h3>Gegenspieler</h3><div class="res">${an.map(a=>a.xs.map(x=>`<button class="n" data-sel="${x.id}"><span><b>${esc(x.s)}</b><br><i>${esc(x.n)}</i></span><small>${esc(MV[OPP[a.k]][1])}</small></button>`).join('')).join('')}</div>`:''}
+ <div class="note"><b>Merke:</b> ${esc(m.k)}</div>`;
+ if(st.dt==='dehn')body=`<div class="note"><b>So dehnst du ihn:</b> ${esc(m.d)}</div>
+ <p class="warn">Gedehnt wird ein Muskel immer in die Gegenrichtung seiner Funktionen (${esc(m.fs.filter(f=>f.p).map(f=>OPP[f.k]?MV[OPP[f.k]][1]:null).filter(Boolean).join(', ')||'siehe Text')}). 20–60 s halten, ruhig weiteratmen, kein stechender Schmerz.</p>`;
+ if(st.dt==='train')body=`<div class="note"><b>Richtig trainieren:</b> ${esc(m.c)}</div>
+ ${exs.length?`<h3>Übungen aus der Bibliothek</h3><div class="res">${exs.map(x=>`<button class="${x.r==='ag'?'':x.r==='sy'?'h':'s'}" data-ex="${x.e.id}"><span><b>${esc(x.e.n)}</b></span><small>${RL[x.r]}</small></button>`).join('')}</div>`:'<p class="muted">In der Übungsbibliothek gibt es noch keine Übung mit diesem Muskel.</p>'}`;
+ if(st.dt==='prob')body=`<div class="note"><b>Typische Probleme und Beschwerden:</b> ${esc(m.pb)}</div>
+ <p class="warn">Allgemeine Information, keine Diagnose. Starke oder anhaltende Schmerzen, Taubheit, Kraftverlust oder Schwellung sollten ärztlich oder physiotherapeutisch abgeklärt werden.</p>`;
+ $('detail').innerHTML=`<div class="card">
+ <h2>${esc(m.s)}</h2><p class="sub">${esc(m.n)}</p><p class="lat">${esc(m.l)}</p>
+ <div class="tags"><span class="tag">${esc(m.r)}</span>${j.length>1?`<span class="tag w">Mehrgelenkig: ${esc(j.join(' + '))}</span>`:''}<span class="muted" style="font-size:13px;margin-left:4px">Lernstand</span>${dots(m.id)}</div>
+ <div class="dtabs" role="tablist">${T.map(([k,l])=>`<button class="${st.dt===k?'on':''}" data-dt="${k}" role="tab" aria-selected="${st.dt===k}">${l}</button>`).join('')}</div>
+ ${body}</div>`;
+}
+function list(){
+ const t=query.trim().toLowerCase();
+ const hit=m=>!t||[m.s,m.n,m.l,m.r,m.o,m.a,m.i,m.pb,...m.fs.map(f=>lab(f.k))].join(' ').toLowerCase().includes(t);
+ const html=REG.map(r=>{const ms=M.filter(m=>m.r===r&&hit(m));return ms.length?`<p class="muted" style="margin:14px 0 6px">${esc(r)}</p><div class="chips">${ms.map(m=>`<button class="chip${m.id===st.sel?' on':''}" data-sel="${m.id}" data-zoom="1">${esc(m.s)}</button>`).join('')}</div>`:''}).join('');
+ $('list').innerHTML=html||'<p class="muted">Nichts gefunden.</p>';
+ $('listwrap').querySelector('h3').textContent=t?'Treffer':'Alle Muskeln';
+}
+
+/* ================= Übungen ================= */
+function exercises(){
+ const e=EBY[st.ex];
+ const row=(id,r)=>`<button class="${r==='ag'?'':r==='sy'?'h':'s'}" data-sel="${id}"><span><b>${esc(BY[id].s)}</b><br><i>${esc(BY[id].n)}</i></span><small>${RL[r]}</small></button>`;
+ $('exd').innerHTML=`<span class="tag">${esc(e.c)}</span><h2 class="big" style="margin-top:10px">${esc(e.n)}</h2>
+ <div class="chips" style="margin-top:12px">${e.mvs.map(k=>`<button class="chip" data-mov="${k}">${esc(lab(k))}</button>`).join('')}</div>
+ <h3>Muskeln</h3><p class="muted" style="margin:-4px 0 6px">Blau = Hauptmuskel, hellblau = Synergist, gelb = Stabilisator</p>
+ <div class="res">${e.ag.map(i=>row(i,'ag')).join('')}${e.sy.map(i=>row(i,'sy')).join('')}${e.sb.map(i=>row(i,'sb')).join('')}</div>
+ <h3>Ausführung</h3><ul class="cl">${e.cu.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ <h3>Häufige Fehler</h3><ul class="cl">${e.fe.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ <div class="note"><b>Trainer-Tipp:</b> ${esc(e.t)}</div>`;
+ $('exl').innerHTML=ECAT.map(c=>`<p class="muted" style="margin:14px 0 6px">${esc(c)}</p><div class="chips">${E.filter(x=>x.c===c).map(x=>`<button class="chip${x.id===st.ex?' on':''}" data-ex="${x.id}">${esc(x.n)}</button>`).join('')}</div>`).join('');
+}
+
+/* ================= Bewegungen ================= */
+function moves(){
+ const k=st.mov,pri=M.filter(m=>m.fs.some(f=>f.k===k&&f.p)),hlp=M.filter(m=>m.fs.some(f=>f.k===k&&!f.p));
+ $('mv-title').textContent=MV[k][1];
+ $('mv-sub').textContent=MV[k][0]+' · '+(pri.length+hlp.length)+' Muskeln';
+ const row=(m,h)=>`<button class="${h?'h':''}" data-sel="${m.id}"><span><b>${esc(m.s)}</b><br><i>${esc(m.n)}</i></span><small>${h?'hilft mit':'Hauptmuskel'}</small></button>`;
+ $('mv-res').innerHTML=pri.map(m=>row(m,0)).join('')+hlp.map(m=>row(m,1)).join('')||'<p class="muted">Kein Muskel in diesem Atlas.</p>';
+ const ex=E.filter(e=>e.mvs.includes(k));
+ $('mv-more').innerHTML=(OPP[k]?`<h3>Gegenbewegung</h3><div class="chips"><button class="chip" data-mov="${OPP[k]}">${esc(MV[OPP[k]][1])}</button></div>`:'')
+  +(ex.length?`<h3>Übungen mit dieser Bewegung</h3><div class="chips">${ex.map(e=>`<button class="chip" data-ex="${e.id}">${esc(e.n)}</button>`).join('')}</div>`:'')+'<h3 style="margin-top:32px">Alle Bewegungen</h3>';
+ const groups=[...new Set(Object.values(MV).map(v=>v[0]))];
+ $('mv-groups').innerHTML=groups.map(g=>`<p class="muted" style="margin:14px 0 6px">${esc(g)}</p><div class="chips">${Object.keys(MV).filter(x=>MV[x][0]===g).map(x=>`<button class="chip${x===k?' on':''}" data-mov="${x}">${esc(MV[x][1])}</button>`).join('')}</div>`).join('');
+}
+
+/* ================= Wissen ================= */
+$('wis').innerHTML=W.map((w,i)=>`<details class="k"${i===0?' open':''}><summary><b>${esc(w.t)}</b><span>${esc(w.s)}</span></summary><div class="body">${w.h}</div></details>`).join('');
+
+/* ================= Quiz ================= */
+/* Themen-Quiz: [Frage, richtige Antwort(en), falsche Antworten, Erklärung, Muskel-ID] */
+const TOP=[
+{id:'quad',t:'Quadrizeps',s:'Köpfe, Ursprung, Ansatz, Funktion',qs:[
+['Welche Anteile hat der M. quadriceps femoris? Wähle alle richtigen.',['Rectus femoris','Vastus lateralis','Vastus medialis','Vastus intermedius'],['Biceps femoris','Sartorius'],'Vier Köpfe: Rectus femoris und die drei Vasti.','rfem'],
+['Was ist die Hauptfunktion des Quadrizeps?','Kniestreckung',['Kniebeugung','Hüftstreckung','Hüftabduktion'],'Alle vier Köpfe strecken das Knie.','vlat'],
+['Welcher Quadrizeps-Kopf überquert zusätzlich das Hüftgelenk?','Rectus femoris',['Vastus lateralis','Vastus medialis','Vastus intermedius'],'Der Rectus femoris ist zweigelenkig und beugt auch die Hüfte.','rfem'],
+['Wo setzt der Quadrizeps an?','Über Patella und Lig. patellae an der Tuberositas tibiae',['Am Caput fibulae','Am Pes anserinus','Am Condylus lateralis femoris'],'Gemeinsame Endsehne über die Kniescheibe.','vmed'],
+['Welcher Nerv versorgt den Quadrizeps?','N. femoralis',['N. ischiadicus','N. obturatorius','N. tibialis'],'N. femoralis (L2–L4).','vlat'],
+['Wo entspringt der Rectus femoris?','Spina iliaca anterior inferior',['Spina iliaca anterior superior','Tuber ischiadicum','Trochanter major'],'An der Spina iliaca anterior superior entspringen Sartorius und Tensor fasciae latae.','rfem'],
+['Welcher Quadrizeps-Kopf liegt direkt auf dem Femur unter dem Rectus femoris?','Vastus intermedius',['Vastus lateralis','Vastus medialis','Sartorius'],'Der Vastus intermedius ist von außen nicht sichtbar.','vint']]},
+{id:'ham',t:'Hamstrings',s:'Ischiocrurale Muskulatur',qs:[
+['Welche Muskeln gehören zur ischiocruralen Muskulatur (Hamstrings)?',['Biceps femoris','Semitendinosus','Semimembranosus'],['Gracilis','Gastrocnemius','Sartorius'],'Drei Muskeln an der Rückseite des Oberschenkels.','bfem'],
+['Wo entspringen die Hamstrings (außer dem Caput breve des Biceps femoris)?','Tuber ischiadicum',['Spina iliaca anterior superior','Linea aspera','Os sacrum'],'Gemeinsamer Ursprung am Sitzbeinhöcker.','semi'],
+['Welche Funktionen haben die Hamstrings? Wähle alle richtigen.',['Kniebeugung','Hüftstreckung'],['Kniestreckung','Hüftbeugung'],'Zweigelenkig: Hüfte strecken und Knie beugen.','semi'],
+['Welcher Hamstring rotiert das gebeugte Knie nach außen?','Biceps femoris',['Semitendinosus','Semimembranosus','Popliteus'],'Er setzt am Caput fibulae an, also außen.','bfem'],
+['Welche Übung belastet die Hamstrings vor allem über die Hüftstreckung?','Rumänisches Kreuzheben',['Beinbeuger sitzend','Beinstrecker','Wadenheben'],'Beim RDL bleibt das Knie fast fixiert, die Hüfte arbeitet.','bfem'],
+['Welcher Anteil wird beim Sprint am häufigsten verletzt?','Caput longum des Biceps femoris',['Caput breve des Biceps femoris','Semimembranosus','Popliteus'],'Der lange Kopf ist besonders gefährdet.','bfem'],
+['Welche Übung senkt in Studien das Risiko für Hamstring-Verletzungen deutlich?','Nordic Hamstring Curl',['Beinstrecker','Hip Thrust','Seitliches Beinheben'],'Exzentrisches Training der Hamstrings.','semi']]},
+{id:'rm',t:'Rotatorenmanschette',s:'SITS und Schulterstabilität',qs:[
+['Welche Muskeln bilden die Rotatorenmanschette?',['Supraspinatus','Infraspinatus','Teres minor','Subscapularis'],['Teres major','Deltoideus'],'Merkwort SITS.','supra'],
+['Welcher Muskel der Rotatorenmanschette rotiert innen?','Subscapularis',['Infraspinatus','Teres minor','Supraspinatus'],'Er setzt am Tuberculum minus an.','subsc'],
+['Welcher Muskel startet die Abduktion und ist beim Impingement am häufigsten betroffen?','Supraspinatus',['Infraspinatus','Deltoideus','Teres minor'],'Seine Sehne läuft unter dem Acromion.','supra'],
+['Welche Muskeln sind die Hauptaußenrotatoren der Schulter?',['Infraspinatus','Teres minor'],['Subscapularis','Teres major','Latissimus dorsi'],'Beide setzen hinten am Tuberculum majus an.','infra'],
+['Welcher Nerv versorgt Supraspinatus und Infraspinatus?','N. suprascapularis',['N. axillaris','N. subscapularis','N. radialis'],'Teres minor dagegen: N. axillaris.','infra'],
+['Wo setzt der Subscapularis an?','Tuberculum minus humeri',['Tuberculum majus humeri','Tuberositas deltoidea','Crista tuberculi majoris'],'Als einziger der vier vorn.','subsc'],
+['Welcher Test prüft vor allem den Subscapularis?','Belly-Press-Test',['Trendelenburg-Test','Lachman-Test','Thomas-Test'],'Hand flach auf den Bauch drücken, Ellenbogen vorn halten.','subsc']]},
+{id:'wade',t:'Wade & Unterschenkel',s:'Triceps surae, Fußheber, Gewölbe',qs:[
+['Welche Muskeln bilden den M. triceps surae?',['Gastrocnemius','Soleus'],['Tibialis posterior','Fibularis longus','Popliteus'],'Zwei Köpfe des Gastrocnemius plus Soleus = drei Köpfe.','gast'],
+['Wo setzen Gastrocnemius und Soleus an?','Über die Achillessehne am Tuber calcanei',['Am Os naviculare','An der Basis des Os metatarsale I','Am Caput fibulae'],'Gemeinsame Achillessehne.','sol'],
+['Warum ist der Soleus beim Wadenheben im Sitzen der Hauptmuskel?','Der Gastrocnemius ist bei gebeugtem Knie aktiv insuffizient.',['Der Soleus überquert das Knie.','Im Sitzen ist die Achillessehne entlastet.','Der Gastrocnemius ist im Sitzen gedehnt.'],'Der Gastrocnemius entspringt oberhalb des Knies.','sol'],
+['Welcher Muskel hebt den Fuß am stärksten (Dorsalextension)?','Tibialis anterior',['Fibularis longus','Soleus','Tibialis posterior'],'Ausfall → Fallfuß.','tib'],
+['Welcher Muskel stabilisiert das Fußlängsgewölbe aktiv am stärksten?','Tibialis posterior',['Gastrocnemius','Extensor digitorum longus','Soleus'],'Funktionsstörung → erworbener Plattfuß.','tpost'],
+['Welcher Nerv versorgt Gastrocnemius und Soleus?','N. tibialis',['N. fibularis profundus','N. femoralis','N. fibularis superficialis'],'N. tibialis (S1–S2).','gast'],
+['Welcher Muskel bildet mit dem Tibialis anterior einen „Steigbügel“ unter dem Fuß?','Fibularis longus',['Soleus','Popliteus','Flexor hallucis longus'],'Beide setzen am Os cuneiforme mediale und Metatarsale I an.','fib']]},
+{id:'glut',t:'Gesäß & Hüfte',s:'Glutealmuskeln, Hüftbeuger, Außenrotatoren',qs:[
+['Welche Muskeln sind Hüftabduktoren? Wähle alle richtigen.',['Gluteus medius','Gluteus minimus','Tensor fasciae latae'],['Adductor longus','Iliopsoas','Semitendinosus'],'Medius ist der Hauptabduktor.','gmed'],
+['Welcher Muskel ist der kräftigste Hüftstrecker?','Gluteus maximus',['Gluteus medius','Biceps femoris','Adductor longus/brevis'],'Entscheidend beim Treppensteigen, Aufstehen, Springen.','gmax'],
+['Was zeigt ein positives Trendelenburg-Zeichen?','Schwache Hüftabduktoren – das Becken sinkt zur Spielbeinseite',['Verkürzter Hüftbeuger','Schwache Hamstrings','Instabiles Knie'],'Gluteus medius und minimus halten das Becken im Einbeinstand.','gmed'],
+['Welcher Nerv versorgt Gluteus medius und minimus?','N. gluteus superior',['N. gluteus inferior','N. ischiadicus','N. femoralis'],'Gluteus maximus: N. gluteus inferior.','gmed'],
+['Wo setzt der Gluteus medius an?','Trochanter major',['Trochanter minor','Tuberositas glutea','Linea aspera'],'Am Trochanter minor setzt der Iliopsoas an.','gmed'],
+['Welcher Muskel ist der stärkste Hüftbeuger?','Iliopsoas',['Rectus femoris','Sartorius','Tensor fasciae latae'],'Psoas major + Iliacus, Ansatz am Trochanter minor.','ilio'],
+['Was passiert mit der Rotationswirkung des Piriformis bei mehr als ca. 60° Hüftbeugung?','Er wirkt eher als Innenrotator',['Er wirkt stärker als Außenrotator','Er wird zum Hüftbeuger','Er verliert jede Wirkung'],'Die Zugrichtung ändert sich mit der Gelenkstellung.','pirif']]},
+{id:'add',t:'Adduktoren',s:'Innenseite des Oberschenkels',qs:[
+['Welche Muskeln gehören zur Adduktorengruppe?',['Adductor longus','Adductor brevis','Adductor magnus','Gracilis','Pectineus'],['Sartorius'],'Der Sartorius liegt zwar innen, ist aber kein Adduktor.','addm'],
+['Welcher Nerv versorgt die Adduktoren hauptsächlich?','N. obturatorius',['N. femoralis','N. tibialis','N. gluteus superior'],'N. obturatorius (L2–L4).','add'],
+['Welcher Adduktor überquert auch das Kniegelenk?','Gracilis',['Adductor magnus','Pectineus','Adductor longus'],'Er setzt am Pes anserinus an.','grac'],
+['Welcher Adduktor ist zusätzlich ein kräftiger Hüftstrecker?','Adductor magnus',['Adductor longus','Pectineus','Gracilis'],'Sein hinterer Teil verhält sich wie ein Hamstring.','addm'],
+['Welche Übung wird im Fußball zur Vorbeugung von Leistenproblemen eingesetzt?','Copenhagen Plank',['Hip Thrust','Beinstrecker','Seitheben'],'Exzentrisch-isometrische Adduktorenbelastung.','add'],
+['Welche Muskeln setzen am Pes anserinus superficialis an?',['Sartorius','Gracilis','Semitendinosus'],['Semimembranosus','Biceps femoris'],'Merksatz: „Say Grace before Tea“.','grac']]},
+{id:'core',t:'Bauch & Rumpf',s:'Bauchwand, Atmung, Stabilität',qs:[
+['Welche Muskeln bilden die vordere und seitliche Bauchwand?',['Rectus abdominis','Obliquus externus abdominis','Obliquus internus abdominis','Transversus abdominis'],['Latissimus dorsi','Serratus anterior'],'Vier Bauchmuskeln von außen nach innen und in der Mitte.','rect'],
+['Bei einer Rumpfdrehung nach rechts arbeiten vor allem …','Rechter Obliquus internus und linker Obliquus externus',['Rechter Obliquus externus und linker Obliquus internus','Beide rechten schrägen Bauchmuskeln','Beide Obliqui externi'],'Der Externus dreht zur Gegenseite, der Internus zur gleichen Seite.','oi'],
+['Welcher Muskel ist der wichtigste Einatemmuskel?','Diaphragma',['Intercostales interni','Rectus abdominis','Scaleni'],'Er senkt bei Kontraktion seine Kuppel.','dia'],
+['Welche Strukturen bilden den „Druckzylinder“ des Rumpfes?',['Diaphragma','Levator ani (Beckenboden)','Transversus abdominis','Multifidus'],['Pectoralis major','Trapezius'],'Oben, unten, rundum, hinten.','ta'],
+['Was ist eine Rektusdiastase?','Auseinanderweichen der geraden Bauchmuskeln an der Linea alba',['Ein Riss der Bauchmuskelsehne','Ein Leistenbruch','Eine Verkürzung des Rectus abdominis'],'Häufig nach Schwangerschaft.','rect'],
+['Welcher Muskel zieht das Becken einseitig hoch?','Quadratus lumborum',['Rectus abdominis','Iliopsoas','Gluteus maximus'],'Er verbindet Beckenkamm, 12. Rippe und Lendenwirbel.','ql'],
+['Welcher Nerv versorgt das Zwerchfell?','N. phrenicus',['N. vagus','Nn. intercostales','N. accessorius'],'„C3, 4, 5 keeps the diaphragm alive.“','dia']]},
+{id:'scap',t:'Schulter & Schulterblatt',s:'Deltoideus, Trapezius, Serratus, Latissimus',qs:[
+['Welche Muskeln drehen das Schulterblatt aufwärts?',['Trapezius (Pars descendens)','Trapezius (Pars ascendens)','Serratus anterior'],['Rhomboidei','Levator scapulae','Pectoralis minor'],'Rhomboidei, Levator und Pectoralis minor drehen es abwärts.','serr'],
+['Welcher Nerv ist bei einer Scapula alata typischerweise geschädigt?','N. thoracicus longus',['N. accessorius','N. dorsalis scapulae','N. axillaris'],'Er versorgt den Serratus anterior.','serr'],
+['Welcher Trapezius-Anteil senkt das Schulterblatt?','Pars ascendens',['Pars descendens','Pars transversa'],'Der untere Teil zieht nach unten.','trap'],
+['Wo setzt der Latissimus dorsi an?','Crista tuberculi minoris humeri',['Crista tuberculi majoris humeri','Tuberculum majus','Tuberositas deltoidea'],'Gleicher Ansatz wie Teres major.','lat'],
+['Welche Anteile hat der Deltoideus?',['Pars clavicularis','Pars acromialis','Pars spinalis'],['Pars sternocostalis','Pars abdominalis'],'Sternocostalis und abdominalis gehören zum Pectoralis major.','delt'],
+['Welcher Deltoideus-Anteil ist der Hauptabduktor?','Pars acromialis',['Pars clavicularis','Pars spinalis'],'Der mittlere Teil.','delt'],
+['Welcher Nerv versorgt den Deltoideus?','N. axillaris',['N. suprascapularis','N. musculocutaneus','N. radialis'],'Gefährdet bei Schulterluxation und Humerushalsfraktur.','delt']]},
+{id:'arm',t:'Arm & Unterarm',s:'Beuger, Strecker, Dreher',qs:[
+['Welche Muskeln beugen den Ellenbogen?',['Biceps brachii','Brachialis','Brachioradialis'],['Triceps brachii','Supinator','Extensor digitorum'],'Brachialis ist der reine Beuger.','brach'],
+['Welcher Muskel ist der stärkste Supinator bei gebeugtem Ellenbogen?','Biceps brachii',['Supinator','Brachioradialis','Pronator teres'],'Bei gestrecktem Arm übernimmt der Supinator.','bic'],
+['Welche Köpfe hat der Triceps brachii?',['Caput longum','Caput laterale','Caput mediale'],['Caput breve'],'Ein Caput breve hat der Biceps.','tri'],
+['Welcher Trizepskopf überquert auch das Schultergelenk?','Caput longum',['Caput laterale','Caput mediale'],'Er entspringt am Tuberculum infraglenoidale.','tri'],
+['Wo setzt der Brachialis an?','Tuberositas ulnae',['Tuberositas radii','Processus styloideus radii','Olecranon'],'Deshalb beugt er in jeder Unterarmstellung.','brach'],
+['Gemeinsamer Ursprung der Handgelenkstrecker und typische Beschwerde?','Epicondylus lateralis – Tennisellenbogen',['Epicondylus medialis – Tennisellenbogen','Epicondylus lateralis – Golferellenbogen','Olecranon – Tennisellenbogen'],'Medial entspringen die Beuger (Golferellenbogen).','ext'],
+['Welcher Nerv versorgt Biceps brachii und Brachialis?','N. musculocutaneus',['N. radialis','N. medianus','N. ulnaris'],'Triceps: N. radialis.','bic']]},
+{id:'neck',t:'Nacken & Hals',s:'Halsmuskeln und Haltung',qs:[
+['Einseitig dreht der Sternocleidomastoideus das Gesicht …','zur Gegenseite',['zur gleichen Seite','gar nicht – er beugt nur'],'Und neigt den Kopf zur gleichen Seite.','scm'],
+['Zwischen welchen Muskeln ziehen Plexus brachialis und A. subclavia hindurch?','Scalenus anterior und medius',['Scalenus medius und posterior','Sternocleidomastoideus und Trapezius','Levator scapulae und Splenius'],'Die Skalenuslücke.','scal'],
+['Welche Muskeln trainierst du mit Chin Tucks?','Tiefe Halsbeuger (Longus colli/capitis)',['Splenius','Trapezius (Pars descendens)','Levator scapulae'],'Der Sternocleidomastoideus soll dabei locker bleiben.','lcolli'],
+['Welcher Nerv versorgt Trapezius und Sternocleidomastoideus?','N. accessorius (XI)',['N. phrenicus','N. dorsalis scapulae','N. facialis'],'Ein Hirnnerv.','trap'],
+['Wo setzt der Levator scapulae an?','Angulus superior scapulae',['Angulus inferior scapulae','Acromion','Processus coracoideus'],'Er hebt das Schulterblatt und dreht es abwärts.','levsc'],
+['Einseitig dreht der Splenius den Kopf …','zur gleichen Seite',['zur Gegenseite','gar nicht'],'Synergist des Sternocleidomastoideus der Gegenseite.','splen']]},
+{id:'bio',t:'Biomechanik',s:'Ebenen, Kontraktion, Insuffizienz, Hebel',qs:WQ.map(w=>[w.q,w.a,w.w,w.e])}
+];
+TOP.forEach(t=>t.qs=t.qs.map(([q,a,w,e,m])=>({q,a:[].concat(a),w,e,m})));
+const QT=[['mix','Gemischt'],['name','Benennen'],['find','Finden'],['lat','Latein ↔ Deutsch'],['oa','Ursprung & Ansatz'],['fn','Funktion'],['inn','Innervation'],['ex','Übungen'],['ant','Gegenspieler']];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const uniq=a=>[...new Set(a)];
+const weighted=list=>{const ws=list.map(m=>(6-(st.box[m.id]||0))**2);let r=Math.random()*ws.reduce((a,b)=>a+b,0);for(let i=0;i<list.length;i++){r-=ws[i];if(r<=0)return list[i]}return list[list.length-1]};
+let lastM=null;
+const pickM=(f=()=>true)=>{const l=M.filter(m=>f(m)&&m.id!==lastM);const m=weighted(l.length?l:M);lastM=m.id;return m};
+const ml=m=>m.s+' · '+m.n;
+const others=(m,n=3,f=()=>true)=>shuf(M.filter(x=>x.id!==m.id&&f(x))).slice(0,n);
+function genQ(t){
+ if(t==='mix')t=rnd(['name','name','find','lat','lat','oa','fn','inn','ex','ant']);
+ if(t==='name'){const m=pickM(x=>!!WHERE[x.id]);return{q:'Wie heißt der blau markierte Muskel?',a:[ml(m)],w:others(m).map(ml),e:`${m.s} (${m.n}) – ${m.l}.`,m:m.id,hl:m.id}}
+ if(t==='find'){const m=pickM(x=>!!WHERE[x.id]);return{q:`Tippe auf der Figur auf: ${m.s} (${m.n})`,a:[m.id],w:[],find:m.id,m:m.id,e:`${m.s} liegt ${WHERE[m.id].some(k=>k[0]==='f')?'vorne':'hinten'}${WHERE[m.id].every(k=>k.length>1)?' in der tiefen Schicht':''}.`}}
+ if(t==='lat'){const m=pickM();return Math.random()<.5
+  ?{q:`Wie heißt der Muskel „${m.n}“ auf Latein?`,a:[m.s],w:others(m).map(x=>x.s),e:`${m.n} = ${m.l}.`,m:m.id}
+  :{q:`Wie heißt der ${m.s} auf Deutsch?`,a:[m.n],w:others(m).map(x=>x.n),e:`${m.l} = ${m.n}.`,m:m.id}}
+ if(t==='oa'){const m=pickM();return{q:`Ursprung: ${m.o}. Ansatz: ${m.a}. Welcher Muskel ist das?`,a:[ml(m)],w:others(m).map(ml),e:`Das ist der ${m.s} (${m.n}).`,m:m.id}}
+ if(t==='fn'){const m=pickM();const pf=m.fs.filter(f=>f.p);const p=rnd(pf.length?pf:m.fs).k;
+  return{q:`Welche Bewegung führt der ${m.s} (${m.n}) aus?`,a:[lab(p)],w:shuf(Object.keys(MV).filter(k=>!m.fs.some(f=>f.k===k)&&k!=='atem')).slice(0,3).map(lab),e:`Hauptfunktionen: ${(pf.length?pf:m.fs).map(f=>MV[f.k][1]).join(', ')}.`,m:m.id}}
+ if(t==='inn'){const m=pickM();return{q:`Welcher Nerv versorgt den ${m.s} (${m.n})?`,a:[m.i],w:shuf(uniq(M.filter(x=>x.i!==m.i).map(x=>x.i))).slice(0,3),e:`${m.s}: ${m.i}.`,m:m.id}}
+ if(t==='ex'){
+  if(Math.random()<.5){const e=rnd(E),c=BY[rnd(e.ag)],all=[...e.ag,...e.sy,...e.sb];
+   return{q:`Welcher Muskel ist ein Hauptmuskel bei: ${e.n}?`,a:[ml(c)],w:others(c,3,x=>!all.includes(x.id)).map(ml),e:`Hauptmuskeln: ${e.ag.map(i=>BY[i].s).join(', ')}.`,m:c.id}}
+  const m=pickM(x=>E.some(e=>e.ag.includes(x.id))),ok=E.filter(e=>e.ag.includes(m.id)),c=rnd(ok);
+  return{q:`In welcher Übung ist der ${m.s} (${m.n}) ein Hauptmuskel?`,a:[c.n],w:shuf(E.filter(e=>!roleIn(e,m.id))).slice(0,3).map(e=>e.n),e:`Hauptmuskel u. a. bei: ${ok.map(e=>e.n).join(', ')}.`,m:m.id}}
+ if(t==='ant'){const m=pickM(x=>antag(x).length>0),a=rnd(antag(m)),c=rnd(a.xs);
+  return{q:`Wer ist Gegenspieler des ${m.s} bei der ${MV[a.k][1]} (${MV[a.k][0]})?`,a:[ml(c)],w:others(m,3,x=>!x.fs.some(f=>f.k===OPP[a.k])).map(ml),e:`Gegenspieler: ${a.xs.map(x=>x.s).join(', ')} – sie führen die ${MV[OPP[a.k]][1]} aus.`,m:m.id}}
+}
+const prep=x=>({...x,w:x.w.filter(o=>!x.a.includes(o)),opts:x.find?[]:shuf(uniq([...x.a,...x.w])),sel:[],done:false,ok:false,pick:null});
+let Q=null;
+const cur=()=>Q&&!Q.fin?Q.list[Q.i]:null;
+function startQ(kind,id){
+ if(kind==='set'){const t=TOP.find(x=>x.id===id);Q={kind,id,title:t.t,list:shuf(t.qs).map(prep)}}
+ if(kind==='rnd'){const pool=shuf(TOP.flatMap(t=>t.qs)).slice(0,6);const g=shuf(['name','lat','oa','fn','ex','ant','inn']).slice(0,4).map(genQ);
+  Q={kind:'set',id:'rnd',title:'Zufallsquiz',list:shuf([...pool,...g]).map(prep)}}
+ if(kind==='cards'){Q={kind,id:'cards',title:'Lernkarten',list:[prep(genQ(st.qt))]}}
+ Q.i=0;Q.right=0;Q.miss=[];showQ();
+}
+function showQ(){const c=cur();
+ if(c&&c.hl){goSet(bestSet([c.hl]));zoomLater=[c.hl]}
+ if(c&&c.find){Z.z=1}
+ render();scrollTopPanel();
+}
+function finishAnswer(c,ok){
+ c.done=true;c.ok=ok;st.n++;if(ok){st.right++;st.streak++;Q.right++}else{st.streak=0;Q.miss.push(c)}
+ if(c.m){const b=st.box[c.m]||0;st.box[c.m]=ok?Math.min(5,b+1):0;if(WHERE[c.m]&&!WHERE[c.m].includes(setKey()))goSet(bestSet([c.m]))}
+ save();render();
+}
+function pickOpt(j){const c=cur();if(!c||c.done)return;const o=c.opts[j];
+ if(c.a.length>1){c.sel=c.sel.includes(o)?c.sel.filter(x=>x!==o):[...c.sel,o];render();return}
+ c.sel=[o];finishAnswer(c,c.a.includes(o));
+}
+function checkMulti(){const c=cur();if(!c||c.done||!c.sel.length)return;
+ finishAnswer(c,c.sel.length===c.a.length&&c.sel.every(o=>c.a.includes(o)))}
+function answerFind(id){const c=cur();if(!c||c.done)return;c.pick=id;finishAnswer(c,id===c.find)}
+function nextQ(){
+ if(Q.kind==='cards'){Q.list.push(prep(genQ(st.qt)));Q.i++}
+ else{Q.i++;if(Q.i>=Q.list.length){Q.fin=true;const pct=Math.round(Q.right/Q.list.length*100);st.best[Q.id]=Math.max(st.best[Q.id]||0,pct);save()}}
+ showQ();
+}
+function lernstand(){
+ const sure=M.filter(m=>(st.box[m.id]||0)>=3).length;
+ return `<h3>Lernstand</h3><p class="muted">${sure} von ${M.length} Muskeln sicher (mindestens 3 richtige Antworten in Folge). Muskeln, die du noch nicht kannst, kommen öfter dran.</p>
+ <div class="lv">${REG.map(r=>{const ms=M.filter(m=>m.r===r);const s=ms.reduce((a,m)=>a+Math.min(3,st.box[m.id]||0),0)/(ms.length*3);return `<div><span>${esc(r)}</span><span class="t"><i style="width:${Math.round(s*100)}%"></i></span><b>${Math.round(s*100)} %</b></div>`}).join('')}</div>
+ <button class="link" data-qa="reset">${resetArm?'Wirklich zurücksetzen? Nochmal tippen':'Lernstand zurücksetzen'}</button>`;
+}
+function quiz(){
+ const el=$('qz'),c=cur();
+ if(!Q){
+  el.innerHTML=`<h2 class="big">Quiz</h2>
+  <div class="score"><div><b>${st.right}</b><span>richtig</span></div><div><b>${st.n}</b><span>Fragen</span></div><div><b>${st.streak}</b><span>Serie</span></div></div>
+  <button class="hero" data-qa="rnd"><b>Zufallsquiz starten</b><span>10 gemischte Fragen aus allen Themen</span></button>
+  <h3>Themen-Quiz</h3>
+  <div class="tiles">${TOP.map(t=>`<button class="tile" data-qa="set:${t.id}"><b>${esc(t.t)}</b><span>${esc(t.s)}</span><small>${t.qs.length} Fragen${st.best[t.id]!=null?` · Bestwert ${st.best[t.id]} %`:''}</small></button>`).join('')}</div>
+  <h3>Lernkarten</h3><p class="muted">Endlos und mit Figur: Muskeln benennen, finden, Latein, Funktion, Nerven und mehr.</p>
+  <div class="hscroll" style="margin-bottom:12px">${QT.map(([k,l])=>`<button class="chip${k===st.qt?' on':''}" data-qt="${k}">${l}</button>`).join('')}</div>
+  <button class="go" data-qa="cards">Lernkarten starten</button>${lernstand()}`;
+  return;
+ }
+ if(Q.fin){const n=Q.list.length,pct=Math.round(Q.right/n*100);
+  el.innerHTML=`<p class="muted">${esc(Q.title)} · Ergebnis</p><div class="result"><b>${Q.right} / ${n}</b><span>${pct>=90?'Stark – das sitzt!':pct>=60?'Gut, ein paar Lücken noch.':'Da geht noch was – gleich nochmal?'}</span></div>
+  ${Q.miss.length?`<h3>Das solltest du wiederholen</h3>${Q.miss.map(x=>`<div class="note"><b>${esc(x.q)}</b><br>${esc(x.find?BY[x.find].s:x.a.join(', '))}${x.e?`<br><span class="mini">${esc(x.e)}</span>`:''}</div>`).join('')}`:''}
+  <div style="display:grid;gap:8px;margin-top:20px"><button class="go" data-qa="again">Nochmal</button><button class="go alt" data-qa="end">Zur Übersicht</button></div>`;
+  return;
+ }
+ const multi=c.a.length>1,n=Q.list.length;
+ el.innerHTML=`<div class="qhead"><button class="link" data-qa="end">‹ Übersicht</button><span class="muted">${esc(Q.title)} · ${Q.kind==='cards'?`Frage ${Q.i+1}`:`Frage ${Q.i+1} von ${n}`}</span></div>
+ ${Q.kind==='set'?`<div class="prog"><i style="width:${Math.round(Q.i/n*100)}%"></i></div>`:''}
+ <p class="qtext">${esc(c.q)}</p>
+ ${multi&&!c.done?'<p class="muted" style="margin-top:-6px">Mehrere Antworten sind richtig – wähle alle aus und tippe auf Prüfen.</p>':''}
+ ${c.find&&!c.done?'<p class="muted">Wechsle bei Bedarf Vorne/Hinten und Oberfläche/Tiefe und zoome hinein.</p>':''}
+ <div class="opts">${c.opts.map((o,j)=>{let k='';if(c.done){if(c.a.includes(o))k=c.sel.includes(o)?'ok':'ok miss';else if(c.sel.includes(o))k='bad'}else if(c.sel.includes(o))k='on';
+  return `<button class="${k}" data-opt="${j}"${c.done?' disabled':''}>${multi?`<span class="box">${c.sel.includes(o)?'✓':''}</span>`:''}${esc(o)}${k==='ok miss'?' <small>(fehlte)</small>':''}</button>`}).join('')}</div>
+ ${multi&&!c.done?`<button class="go" data-qa="check"${c.sel.length?'':' disabled'} style="margin-top:12px">Prüfen</button>`:''}
+ ${c.done?`<p class="fb ${c.ok?'ok':'bad'}"><b>${c.ok?'Richtig!':'Leider falsch.'}</b> ${esc(c.find&&!c.ok?`Gesucht war ${BY[c.find].s}. `:'')}${esc(c.e||'')}</p>
+ <button class="go" data-qa="next">${Q.kind==='set'&&Q.i===n-1?'Ergebnis anzeigen':'Weiter'}</button>`:''}`;
+}
+
+/* ================= Zeichnen ================= */
+function render(){
+ const v=view();
+ VIEWS.forEach(x=>{$('p-'+x).hidden=x!==v;const t=$('t-'+x);x===v?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current')});
+ const qc=v==='quiz'?cur():null;
+ document.body.classList.toggle('nostage',v==='wissen'||(v==='quiz'&&!(qc&&(qc.hl||qc.find))));
+ document.body.classList.toggle('v-atlas',v==='atlas');
+ if(v!==lastV){
+  if(v==='atlas'&&WHERE[st.sel]&&!WHERE[st.sel].includes(setKey()))goSet(bestSet([st.sel]));
+  if(v==='uebungen'){const ids=EBY[st.ex].ag;goSet(bestSet(ids));zoomLater=ids}
+  if(v==='bewegungen'){const ids=M.filter(m=>m.fs.some(f=>f.k===st.mov)).map(m=>m.id);goSet(bestSet(ids));zoomLater=ids}
+  lastV=v;
+ }
+ if(v==='atlas'){detail();list()}
+ if(v==='uebungen')exercises();
+ if(v==='bewegungen')moves();
+ if(v==='quiz')quiz();
+ drawFig();
+ if(zoomLater){const z=zoomLater;zoomLater=null;zoomIds(z)}
+}
+
+/* ================= Ereignisse ================= */
+const scrollTopPanel=()=>{const p=$('p-'+view());if(p)p.scrollTop=0;document.querySelector('main').scrollTop=0};
+const pickMuscle=(id,zoom)=>{
+ const v=view();
+ if(v==='quiz'){const c=cur();if(c&&c.find&&!c.done)answerFind(id);return}
+ st.sel=id;save();
+ const k=setKey();if(!(WHERE[id]||[]).includes(k)&&WHERE[id])goSet(bestSet([id]));
+ if(v!=='atlas'){location.hash='atlas';}else render();
+ scrollTopPanel();
+ if(zoom)requestAnimationFrame(()=>zoomTo(id));
+};
+/* Ziehen, Pinch, Tippen */
+const pts=new Map();let g0=null,moved=false;
+fig.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ const a=[...pts.values()];
+ if(a.length===1){g0={x:e.clientX,y:e.clientY,cx:Z.cx,cy:Z.cy,z:Z.z};moved=false}
+ if(a.length===2){g0={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),z:Z.z,cx:Z.cx,cy:Z.cy};moved=true}});
+fig.addEventListener('pointermove',e=>{
+ if(e.pointerType==='mouse'&&!pts.size)return tipMove(e);
+ if(!pts.has(e.pointerId)||!g0)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const a=[...pts.values()];
+ if(a.length===1){const dx=e.clientX-g0.x,dy=e.clientY-g0.y;if(!moved&&Math.hypot(dx,dy)>8)moved=true;
+  if(moved&&Z.z>1){const{w0,cw}=base(),s=(w0/Z.z)/cw;Z.cx=g0.cx-dx*s;Z.cy=g0.cy-dy*s;applyVB()}}
+ if(a.length===2&&g0.d){Z.z=g0.z*Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)/g0.d;applyVB()}});
+const up=e=>{pts.delete(e.pointerId);if(pts.size===1){const a=[...pts.values()][0];g0={x:a.x,y:a.y,cx:Z.cx,cy:Z.cy,z:Z.z}}if(!pts.size)g0=null};
+fig.addEventListener('pointerup',up);fig.addEventListener('pointercancel',up);
+fig.addEventListener('pointerleave',e=>{up(e);tip.style.display='none'});
+fig.addEventListener('click',e=>{if(moved){moved=false;return}const p=e.target.closest('.m');if(p)pickMuscle(p.dataset.m)});
+fig.addEventListener('keydown',e=>{const p=e.target.closest('.m');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickMuscle(p.dataset.m)}});
+fig.addEventListener('wheel',e=>{e.preventDefault();Z.z*=e.deltaY<0?1.15:1/1.15;applyVB()},{passive:false});
+$('more').onclick=()=>{const mn=document.querySelector('main');mn.scrollTo({top:$('stage').offsetHeight,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+$('z-in').onclick=()=>{Z.z*=1.5;applyVB()};$('z-out').onclick=()=>{Z.z/=1.5;applyVB()};$('z-0').onclick=()=>{Z.z=1;applyVB()};
+$('v-f').onclick=()=>{st.side='f';save();drawFig()};$('v-b').onclick=()=>{st.side='b';save();drawFig()};
+$('l-0').onclick=()=>{st.deep=false;save();drawFig()};$('l-1').onclick=()=>{st.deep=true;save();drawFig()};
+const tip=$('tip');
+function tipMove(e){const p=e.target.closest('.m');
+ if(!p||(view()==='quiz'&&cur()&&!cur().done)){tip.style.display='none';return}
+ const m=BY[p.dataset.m];tip.innerHTML=`<b>${esc(m.s)}</b><br><i>${esc(m.n)}</i>`;tip.style.display='block';
+ tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=(e.clientY+14)+'px'}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.closest('#fig'))return;
+ if(b.dataset.sel){pickMuscle(b.dataset.sel,true)}
+ else if(b.dataset.ex){st.ex=b.dataset.ex;save();lastV='';if(view()!=='uebungen')location.hash='uebungen';else render();scrollTopPanel()}
+ else if(b.dataset.mov){st.mov=b.dataset.mov;save();lastV='';if(view()!=='bewegungen')location.hash='bewegungen';else render();scrollTopPanel()}
+ else if(b.dataset.qt){st.qt=b.dataset.qt;save();if(Q&&Q.kind==='cards')startQ('cards');else quiz()}
+ else if(b.dataset.opt!==undefined)pickOpt(+b.dataset.opt);
+ else if(b.dataset.dt){st.dt=b.dataset.dt;save();detail()}
+ else if(b.dataset.qa){const a=b.dataset.qa;
+  if(a==='rnd')startQ('rnd');else if(a==='cards')startQ('cards');else if(a.startsWith('set:'))startQ('set',a.slice(4));
+  else if(a==='check')checkMulti();else if(a==='next')nextQ();
+  else if(a==='again')startQ(Q.id==='rnd'?'rnd':'set',Q.id);
+  else if(a==='end'){Q=null;Z.z=1;render();scrollTopPanel()}
+  else if(a==='reset'){if(!resetArm){resetArm=true;quiz();setTimeout(()=>{resetArm=false;if(view()==='quiz')quiz()},4000)}else{resetArm=false;st.box={};st.best={};st.right=0;st.n=0;st.streak=0;save();quiz()}}}
+});
+$('q').addEventListener('input',e=>{query=e.target.value;detail();list();drawFig()});
+addEventListener('hashchange',()=>{render();scrollTopPanel()});
+addEventListener('claude:export',e=>e.detail.setRows('#list',M.map(m=>({Muskel:m.s,Deutsch:m.n,Latein:m.l,Region:m.r,Ursprung:m.o,Ansatz:m.a,Innervation:m.i,Funktion:m.fs.map(f=>lab(f.k)+(f.p?' (Haupt)':'')).join('; '),Dehnung:m.d,Training:m.c,Probleme:m.pb,Merke:m.k}))));
+
+const start=d=>{
+ try{const s=d&&d.st?d.st:JSON.parse(localStorage.getItem('muskelatlas')||'null');if(s)Object.assign(st,s)}catch(e){}
+ if(!st.box||typeof st.box!=='object')st.box={};if(!st.best||typeof st.best!=='object')st.best={};if(!['info','dehn','train','prob'].includes(st.dt))st.dt='info';
+ if(!BY[st.sel])st.sel='bic';if(!MV[st.mov])st.mov='el-flex';if(!EBY[st.ex])st.ex='squat';if(!QT.some(x=>x[0]===st.qt))st.qt='mix';
+ if(st.side!=='b')st.side='f';st.deep=!!st.deep;
+ if(d&&d.query){query=d.query;$('q').value=query}
+ render();
+};
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.claude?.hot?.snapshot?.(()=>({st,query}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
