@@ -23,7 +23,7 @@
 --band:light-dark(#7a1b18,#3d0f0e);--sil:light-dark(#efe3d6,#2b2322);--bone:light-dark(#fbf6ef,#3a302e);
 --mus:light-dark(#c8463c,#b4453c);--mush:light-dark(#e2584c,#d65a4f);--musd:light-dark(#ead0ca,#46302d);
 --acc:light-dark(#1a56ff,#6b93ff);--acc2:light-dark(#9fb8ff,#33539f);--stb:light-dark(#e3a400,#d9a520);
---ok:light-dark(#18864b,#3fbf77);--bad:light-dark(#c4161c,#ff6b6b);--warm:light-dark(#7a1b18,#ff9d93)}
+--anti:light-dark(#e06400,#ff9a3c);--anti2:light-dark(#ffc999,#7a4214);--ok:light-dark(#18864b,#3fbf77);--bad:light-dark(#c4161c,#ff6b6b);--warm:light-dark(#7a1b18,#ff9d93)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{height:100%;-webkit-text-size-adjust:100%}
@@ -95,6 +95,17 @@ body.nostage #stage{display:none}
 .m{fill:var(--mus);stroke:var(--sil);stroke-width:.6;cursor:pointer;transition:fill .15s}
 @media(hover:hover){.m:hover{fill:var(--mush)}}
 .dim .m{fill:var(--musd)}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:10px 0 12px}
+.vs .col{display:grid;gap:6px;align-content:start}
+.vs .ttl{margin:0 0 2px;font:700 17px/1.2 "Inter Tight",sans-serif;display:grid}
+.vs .ttl span{font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.vs .ag .ttl{color:var(--acc)}.vs .an .ttl{color:var(--anti)}
+.vs button{display:grid;gap:1px;text-align:left;border:0;border-top:4px solid var(--acc);border-radius:10px;padding:8px 10px;background:var(--soft);cursor:pointer;min-height:44px}
+.vs .an button{border-top-color:var(--anti)}
+.vs button.h{border-top-color:var(--acc2)}.vs .an button.h{border-top-color:var(--anti2)}
+.vs b{font-size:15px;line-height:1.2;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}.vs i{font-size:13px;color:var(--mute);line-height:1.25}.vs small{font-size:12px;color:var(--mute)}
+.swap{width:100%;border:1.5px solid var(--anti);color:var(--anti);background:var(--bg);border-radius:12px;padding:10px 14px;font-weight:600;min-height:46px;cursor:pointer}
+.m.anti{fill:var(--anti)}.m.anti2{fill:var(--anti2)}
 .m.hlp{fill:var(--acc2)}.m.stb{fill:var(--stb)}
 .m.sel,.m.pri,.m.q{fill:var(--acc)}
 .m.ok{fill:var(--ok)}.m.bad{fill:var(--bad)}
@@ -573,7 +584,7 @@ function marks(){
  const v=view(),out={};
  if(v==='atlas'){out[st.sel]='sel'}
  if(v==='uebungen'){const e=EBY[st.ex];e.sb.forEach(i=>out[i]='stb');e.sy.forEach(i=>out[i]='hlp');e.ag.forEach(i=>out[i]='pri')}
- if(v==='bewegungen'){M.forEach(m=>{const f=m.fs.find(f=>f.k===st.mov);if(f)out[m.id]=f.p?'pri':'hlp'})}
+ if(v==='bewegungen'){const o=OPP[st.mov];if(o)M.forEach(m=>{const f=m.fs.find(f=>f.k===o);if(f)out[m.id]=f.p?'anti':'anti2'});M.forEach(m=>{const f=m.fs.find(f=>f.k===st.mov);if(f)out[m.id]=f.p?'pri':'hlp'})}
  const c=v==='quiz'?cur():null;if(c){if(c.hl&&!c.done)out[c.hl]='q';if(c.done&&c.m)out[c.m]='ok';if(c.done&&c.find&&!c.ok&&c.pick)out[c.pick]='bad'}
  return out;
 }
@@ -585,7 +596,7 @@ function drawFig(){
  if(drawn!==k){fig.innerHTML=figSVG(k);paths=[...fig.querySelectorAll('.m')];drawn=k}
  const mk=marks(),v=view();
  fig.classList.toggle('dim',v==='uebungen'||v==='bewegungen'||(v==='quiz'&&cur()&&(cur().hl||(cur().done&&cur().m))));
- paths.forEach(p=>{const c=mk[p.dataset.m]||'';['sel','pri','hlp','stb','q','ok','bad'].forEach(x=>p.classList.toggle(x,x===c))});
+ paths.forEach(p=>{const c=mk[p.dataset.m]||'';['sel','pri','hlp','stb','anti','anti2','q','ok','bad'].forEach(x=>p.classList.toggle(x,x===c))});
  $('v-f').classList.toggle('on',st.side==='f');$('v-b').classList.toggle('on',st.side==='b');
  $('l-0').classList.toggle('on',!st.deep);$('l-1').classList.toggle('on',st.deep);
  const count=(v==='uebungen'||v==='bewegungen'),ids=Object.keys(mk).filter(i=>mk[i]==='pri');
@@ -595,7 +606,7 @@ function drawFig(){
  b($('l-0'),'Oberfläche',n(st.side));b($('l-1'),'Tiefe',n(st.side+'d'));
  const cap=v==='atlas'&&BY[st.sel]&&!(WHERE[st.sel]||[]).includes(k)?BY[st.sel].s+' liegt in einer anderen Ansicht':'';
  $('cap').textContent=cap;
- const mo=$('more'),mt=v==='atlas'&&BY[st.sel]&&!query.trim()?BY[st.sel].s+' – Funktion & Infos ↓':v==='uebungen'?EBY[st.ex].n+' – Muskeln & Ausführung ↓':v==='bewegungen'?MV[st.mov][1]+' – Muskeln ↓':'';mo.hidden=!mt;if(mt)mo.textContent=mt;
+ const mo=$('more'),mt=v==='atlas'&&BY[st.sel]&&!query.trim()?BY[st.sel].s+' – Funktion & Infos ↓':v==='uebungen'?EBY[st.ex].n+' – Muskeln & Ausführung ↓':v==='bewegungen'?MV[st.mov][1]+' – Agonisten & Antagonisten ↓':'';mo.hidden=!mt;if(mt)mo.textContent=mt;
  applyVB();
 }
 
@@ -654,14 +665,30 @@ function exercises(){
 
 /* ================= Bewegungen ================= */
 function moves(){
- const k=st.mov,pri=M.filter(m=>m.fs.some(f=>f.k===k&&f.p)),hlp=M.filter(m=>m.fs.some(f=>f.k===k&&!f.p));
+ const k=st.mov,o=OPP[k];
+ const isP=(m,key)=>m.fs.some(f=>f.k===key&&f.p);
+ const by=key=>M.filter(m=>m.fs.some(f=>f.k===key)).sort((a,b)=>isP(b,key)-isP(a,key));
+ const ag=by(k),an=o?by(o):[];
+ const agP=ag.filter(m=>isP(m,k)),anP=an.filter(m=>isP(m,o));
  $('mv-title').textContent=MV[k][1];
- $('mv-sub').textContent=MV[k][0]+' · '+(pri.length+hlp.length)+' Muskeln';
- const row=(m,h)=>`<button class="${h?'h':''}" data-sel="${m.id}"><span><b>${esc(m.s)}</b><br><i>${esc(m.n)}</i></span><small>${h?'hilft mit':'Hauptmuskel'}</small></button>`;
- $('mv-res').innerHTML=pri.map(m=>row(m,0)).join('')+hlp.map(m=>row(m,1)).join('')||'<p class="muted">Kein Muskel in diesem Atlas.</p>';
- const ex=E.filter(e=>e.mvs.includes(k));
- $('mv-more').innerHTML=(OPP[k]?`<h3>Gegenbewegung</h3><div class="chips"><button class="chip" data-mov="${OPP[k]}">${esc(MV[OPP[k]][1])}</button></div>`:'')
-  +(ex.length?`<h3>Übungen mit dieser Bewegung</h3><div class="chips">${ex.map(e=>`<button class="chip" data-ex="${e.id}">${esc(e.n)}</button>`).join('')}</div>`:'')+'<h3 style="margin-top:32px">Alle Bewegungen</h3>';
+ $('mv-sub').textContent=MV[k][0]+(o?' · Gegenbewegung: '+MV[o][1]:'');
+ const cell=(m,key)=>`<button class="${isP(m,key)?'':'h'}" data-sel="${m.id}"><b>${esc(m.s)}</b><i>${esc(m.n)}</i><small>${isP(m,key)?'Hauptmuskel':'hilft mit'}</small></button>`;
+ const names=l=>l.map(m=>m.s).join(', ').replace(/, ([^,]*)$/,' und $1');
+ const side=/rot|lat/.test(k)&&!o;
+ const rel=o&&agP.length&&anP.length
+  ?`Bei der <b>${esc(MV[k][1])}</b> arbeiten ${esc(names(agP))} als Hauptmuskeln. Ihre Gegenspieler ${esc(names(anP))} werden dabei gedehnt, reflektorisch gehemmt und bremsen am Ende der Bewegung (reziproke Hemmung). Bei der <b>${esc(MV[o][1])}</b> tauschen beide Gruppen die Rollen.`
+  :side?'Die Gegenbewegung führen dieselben Muskeln der <b>anderen Körperseite</b> aus – Drehung bzw. Neigung nach rechts ist das Gegenstück zu links.'
+  :'Hier gibt es keine klassische Gegenbewegung: Die Muskeln arbeiten gemeinsam, um den Rumpf zu stabilisieren bzw. zu atmen.';
+ $('mv-res').className='';
+$('mv-res').innerHTML=`<p class="muted" style="margin:4px 0 0">Blau = Agonisten, Orange = Antagonisten</p>
+ <div class="vs"><div class="col ag"><p class="ttl">Agonisten<span>${esc(MV[k][1])}</span></p>${ag.map(m=>cell(m,k)).join('')||'<p class="muted">–</p>'}</div>
+ <div class="col an"><p class="ttl">Antagonisten<span>${o?esc(MV[o][1]):side?'dieselben Muskeln, andere Seite':'keine'}</span></p>${an.map(m=>cell(m,o)).join('')||'<p class="muted">–</p>'}</div></div>
+ ${o?`<button class="swap" data-mov="${o}">⇄ Gegenbewegung ansehen: ${esc(MV[o][1])}</button>`:''}
+ <div class="note"><b>So hängen sie zusammen:</b> ${rel}</div>`;
+ const ex=E.filter(e=>e.mvs.includes(k)),exo=o?E.filter(e=>e.mvs.includes(o)):[];
+ const chipsEx=l=>`<div class="chips">${l.map(e=>`<button class="chip" data-ex="${e.id}">${esc(e.n)}</button>`).join('')}</div>`;
+ $('mv-more').innerHTML=(ex.length?`<h3>Übungen: ${esc(MV[k][1])}</h3>${chipsEx(ex)}`:'')
+  +(exo.length?`<h3>Übungen für die Gegenbewegung</h3>${chipsEx(exo)}`:'')+'<h3 style="margin-top:32px">Alle Bewegungen</h3>';
  const groups=[...new Set(Object.values(MV).map(v=>v[0]))];
  $('mv-groups').innerHTML=groups.map(g=>`<p class="muted" style="margin:14px 0 6px">${esc(g)}</p><div class="chips">${Object.keys(MV).filter(x=>MV[x][0]===g).map(x=>`<button class="chip${x===k?' on':''}" data-mov="${x}">${esc(MV[x][1])}</button>`).join('')}</div>`).join('');
 }
